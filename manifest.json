@@ -1,0 +1,22 @@
+{
+  "id": "./index.html",
+  "name": "يومية تسمين - National Farm",
+  "short_name": "يومية تسمين",
+  "description": "تطبيق عربي بسيط لإدارة مزرعة دجاج تسمين (إعداد الدورة، يومية تسمين، الوزن الأسبوعي كوب 500) يعمل بدون إنترنت.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f4f7f3",
+  "theme_color": "#166534",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
