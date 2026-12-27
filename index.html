@@ -2107,6 +2107,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1p
 <button class="btn btn-primary wide" id="in">دخول</button></div>
 <p id="msg"></p>
 <div id="app" class="hide">
+<div class="card"><h2 class="card-title">تغيير كلمة السر</h2><label>كلمة السر الجديدة (8 على الأقل)<input class="f" id="np" type="password" autocomplete="new-password"></label><button class="btn btn-primary wide" id="chp">تغيير</button></div>
 <div class="card"><h2 class="card-title">الدورة</h2><select class="f" id="cycle"></select>
 <div id="newc" class="hide"><label>اسم دورة جديدة<input class="f" id="cname"></label><label>تاريخ البداية<input class="f" id="cstart" type="date"></label><button class="btn btn-primary wide" id="add">إضافة دورة</button></div></div>
 <div class="card hide" id="entry"><h2 class="card-title">تسجيل اليومية</h2>
@@ -2170,6 +2171,7 @@ $('save').onclick=async()=>{
   if(error)return say('لم تُرفع للسحابة: '+error.message);
   await loadRows();say('تم الرفع للسحابة ✅');alert('تم الرفع للسحابة ✅');
 };
+$('chp').onclick=async()=>{const password=$('np').value;if(password.length<8)return alert('اكتب 8 حروف أو أرقام على الأقل');const {error}=await db.auth.updateUser({password});if(error)return alert('لم تتغير: '+error.message);$('np').value='';alert('تم تغيير كلمة السر ✅')};
 $('cycle').onchange=loadRows;$('day').onchange=$('house').onchange=fill;
 start();
 </script></body></html>
