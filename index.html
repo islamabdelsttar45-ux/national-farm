@@ -1,8 +1,4 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#166534"><title>يومية تسمين</title>
-<style>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#166534"><title>يومية تسمين</title><style>
     :root {
       --bg: #f4f7f3;
       --surface: #ffffff;
@@ -2094,84 +2090,102 @@
     .sync-auto-table th { background: #e2e8f0; color: #0f172a; font-weight: 700; }
 
   
-.f{display:block;width:100%;padding:11px;margin:4px 0 10px;font:inherit;border:1px solid var(--border-strong);border-radius:10px;background:#fff}
-.wide{width:100%;min-height:46px}.hide{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--border);padding:7px 4px;text-align:center}
-</style></head><body>
-<header class="app-header"><div class="header-inner"><div class="brand"><div><h1 class="brand-title">يومية تسمين</h1><div class="brand-sub" id="who">national farm</div></div></div>
-<button class="btn btn-sm hide" id="out">خروج</button></div></header>
+.f{width:100%;padding:10px 4px;font:inherit;border:1px solid var(--border-strong);border-radius:10px;background:#fff;text-align:center;min-width:0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:4px 0 10px;text-align:center}.g3{grid-template-columns:2fr 1fr 1fr}
+.k{background:var(--surface-soft);border-radius:10px;padding:8px}.k b{display:block;font-size:1.2rem;color:var(--primary)}
+.wide{width:100%;min-height:46px;margin-bottom:8px}.hide{display:none!important}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid var(--border);padding:6px 2px;text-align:center}
+#msg{position:fixed;bottom:90px;left:12px;right:12px;background:#152218;color:#fff;border-radius:10px;padding:10px;text-align:center;z-index:99}#msg:empty{display:none}
+.bottom-nav{display:flex}.nav-btn{flex:1}</style></head><body>
+<header class="app-header"><div class="header-inner"><div><h1 class="brand-title">يومية تسمين</h1><div class="brand-sub" id="who">national farm</div></div><select id="cycle" class="hide"></select></div></header>
 <main class="container">
-<div class="card" id="login"><h2 class="card-title">تسجيل الدخول</h2>
-<label>الإيميل<input class="f" id="email" type="email"></label>
-<label>كلمة السر<input class="f" id="pass" type="password"></label>
-<button class="btn btn-primary wide" id="in">دخول</button></div>
-<p id="msg"></p>
-<div id="app" class="hide">
-<div class="card"><h2 class="card-title">تغيير كلمة السر</h2><label>كلمة السر الجديدة (8 على الأقل)<input class="f" id="np" type="password" autocomplete="new-password"></label><button class="btn btn-primary wide" id="chp">تغيير</button></div>
-<div class="card"><h2 class="card-title">الدورة</h2><select class="f" id="cycle"></select>
-<div id="newc" class="hide"><label>اسم دورة جديدة<input class="f" id="cname"></label><label>تاريخ البداية<input class="f" id="cstart" type="date"></label><button class="btn btn-primary wide" id="add">إضافة دورة</button></div></div>
-<div class="card hide" id="entry"><h2 class="card-title">تسجيل اليومية</h2>
-<label>التاريخ<input class="f" id="day" type="date"></label>
-<label>العنبر<select class="f" id="house"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-<div id="fields"></div><button class="btn btn-primary wide" id="save">حفظ</button></div>
-<div class="card"><h2 class="card-title">سجل اليومية</h2><div style="overflow-x:auto" id="list"></div></div>
-</div></main>
+<div class="card" id="login"><h2 class="card-title">تسجيل الدخول</h2><input class="f" id="email" type="email" placeholder="الإيميل"><p></p><input class="f" id="pass" type="password" placeholder="كلمة السر"><p></p><button class="btn btn-primary wide" id="in">دخول</button></div>
+<section class="page" id="p-home"></section>
+<section class="page" id="p-daily"><div class="card"><h2 class="card-title">يومية تسمين</h2><input class="f" type="date" id="day"><div id="prev"></div></div><fieldset id="form" style="border:0;padding:0;margin:0;min-width:0"></fieldset></section>
+<section class="page" id="p-week"></section><section class="page" id="p-stock"></section><section class="page" id="p-log"></section>
+<section class="page" id="p-more"><div class="card adm"><h2 class="card-title">دورة جديدة وأعداد العنابر</h2><input class="f" id="cname" placeholder="اسم الدورة"><p></p><input class="f" type="date" id="cstart"><div class="g" id="init"></div><button class="btn btn-primary wide" id="add">إضافة دورة جديدة</button><button class="btn wide" id="setinit">تعديل أعداد الدورة المختارة</button></div>
+<div class="card"><h2 class="card-title">الحساب</h2><button class="btn wide" id="bk">تنزيل نسخة احتياطية</button><input class="f" id="np" type="password" placeholder="كلمة سر جديدة"><p></p><button class="btn wide" id="chp">تغيير كلمة السر</button><button class="btn wide" id="out">خروج</button></div></section>
+</main><div id="msg"></div><nav class="bottom-nav hide" id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 const db=supabase.createClient('https://djszcosjrytmmgazgvys.supabase.co','sb_publishable_uF8wYBEGTdthudy1roAoTg_kuW9zkQH');
-const F={dead:'النافق',cull:'الفرزة',feed:'العلف (كجم)',water:'المياه (لتر)',solar:'السولار (لتر)',note:'ملاحظات'};
-const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
-const esc=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let me, rows=[], cycles=[];
-for(const k in F) $('fields').insertAdjacentHTML('beforeend',`<label>${F[k]}<input class="f" id="x_${k}" ${k==='note'?'':'type="number" min="0" step="any" inputmode="decimal"'}></label>`);
-const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-$('day').value=$('cstart').value=today;
-async function load(key,query){
-  const {data,error}=await query;
-  if(!error){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}return data}
-  const c=localStorage.getItem(key);
-  say(c?'تعذر الاتصال: هذه آخر بيانات محفوظة على الموبايل':'تعذر تحميل البيانات: '+error.message);
-  return c?JSON.parse(c):[];
-}
-async function start(){
-  const {data:{session}}=await db.auth.getSession();
-  $('login').classList.toggle('hide',!!session);$('app').classList.toggle('hide',!session);$('out').classList.toggle('hide',!session);
-  if(!session)return;
-  say('');
-  const id=session.user.id;
-  me=(await load('me_'+id,db.from('profiles').select('*').eq('id',id)))[0]||{};
-  const admin=me.role==='admin';
-  $('who').textContent=admin?'المدير':'مشاهدة فقط';
-  $('newc').classList.toggle('hide',!admin);$('entry').classList.toggle('hide',!admin);
-  await loadCycles();
-}
-async function loadCycles(){
-  cycles=await load('cycles',db.from('cycles').select('*').order('start_date',{ascending:false}));
-  $('cycle').innerHTML=cycles.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  await loadRows();
-}
-async function loadRows(){
-  const c=$('cycle').value;
-  rows=c?await load('daily_'+c,db.from('records').select('*').eq('cycle_id',c).eq('section','daily').order('day',{ascending:false}).order('house')):[];
-  $('list').innerHTML=rows.length?'<table><tr><th>اليوم</th><th>عنبر</th>'+Object.values(F).map(v=>`<th>${v}</th>`).join('')+'</tr>'+rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${r.house}</td>`+Object.keys(F).map(k=>`<td>${esc(r.data[k])}</td>`).join('')+'</tr>').join('')+'</table>':'لا توجد بيانات ظاهرة';
-  fill();
-}
-const found=()=>rows.find(r=>r.day===$('day').value&&r.house==$('house').value);
-function fill(){const r=found();for(const k in F)$('x_'+k).value=r?.data[k]??''}
-$('in').onclick=async()=>{say('جاري الدخول...');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error)say('لم يتم الدخول: '+error.message);else start()};
+const $=i=>document.getElementById(i),val=i=>$(i)?.value??'',num=v=>+v||0,esc=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let t,admin,cycles=[],recs=[];
+const say=m=>{$('msg').textContent=m;clearTimeout(t);t=setTimeout(()=>$('msg').textContent='',5000)};
+const iso=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const inp=(id,ph,v,text)=>`<input class="f" id="${id}" placeholder="${ph}" value="${esc(v)}" ${text?'':'type="number" min="0" step="any" inputmode="decimal"'}>`;
+const four=(pre,a=[])=>[0,1,2,3].map(i=>`<label>ع${i+1}${inp(pre+i,'0',a[i])}</label>`).join('');
+const card=(h,b)=>`<div class="card"><h2 class="card-title">${h}</h2>${b}</div>`;
+const kp=(n,v)=>`<div class="k">${n}<b>${v}</b></div>`;
+const setup=()=>recs.find(r=>!r.day&&r.data.init);
+const days=()=>recs.filter(r=>r.day&&r.data.v==2);
+function bal(until,incl){const h=[0,1,2,3].map(i=>num(setup()?.data.init[i]));let is=0;for(const r of days())if(r.day<until||(incl&&r.day===until)){h.forEach((_,i)=>h[i]-=num(r.data.dead?.[i])+num(r.data.cull?.[i])+num(r.data.sold?.[i]));is+=num(r.data.iso)}return{h,total:h.reduce((a,b)=>a+b,0)-is}}
+function stock(key,until){const m={};for(const r of days())if(r.day<=until)for(const x of r.data[key]||[]){m[x.n]=(m[x.n]||0)+num(x.in)-num(x.out)}return m}
+const sum=(f,u)=>days().filter(r=>r.day<=u).reduce((a,r)=>a+f(r.data),0);
+const feedOut=d=>(d.feed||[]).reduce((a,x)=>a+num(x.out),0),deadOf=d=>(d.dead||[]).reduce((a,x)=>a+num(x),num(d.iso));
+const row=(k,i,x={})=>`<div class="g g3">${inp(k+'n'+i,'الصنف',x.n,1)}${inp(k+'i'+i,'وارد',x.in)}${inp(k+'o'+i,'منصرف',x.out)}</div>`;
+function daily(){
+ const d=val('day'),r=days().find(r=>r.day===d),x=r?.data||{},p=bal(d);
+ $('prev').innerHTML=`<p>رصيد آخر يوم قبل ${d}</p><div class="g">${p.h.map((v,i)=>kp('ع'+(i+1),v)).join('')}${kp('الإجمالي',p.total)}</div><p>الرصيد بعد يومية اليوم</p><div class="g" id="now"></div>`;
+ const items=(k,title)=>{const names=Object.keys(stock(k,d)),list=names.map(n=>(x[k]||[]).find(y=>y.n===n)||{n});if(!list.length)list.push({});return card(title,`<div id="${k}">${list.map((y,i)=>row(k,i,y)).join('')}</div><button type="button" class="btn wide" onclick="addRow('${k}')">+ صنف</button>`)};
+ $('form').innerHTML=card('حركة الدجاج',['dead:النافق','cull:الإعدام','sold:البيع'].map(s=>{const[k,n]=s.split(':');return n+`<div class="g">${four(k,x[k])}</div>`}).join('')+'نافق العزل'+inp('iso','0',x.iso))
+ +card('البيئة والمياه',`<div class="g">${inp('temp','الحرارة',x.temp)}${inp('hum','الرطوبة %',x.hum)}${inp('light','الإضاءة (ساعة)',x.light)}${inp('water','المياه (لتر)',x.water)}</div>`)
+ +items('feed','العلف (كجم)')+items('med','الأدوية')
+ +card('السولار (لتر)',`<div class="g">${inp('din','وارد',x.din)}${inp('dout','استهلاك',x.dout)}</div>`)
+  +inp('note','ملاحظات',x.note,1)+'<p></p><button type="button" class="btn btn-primary wide adm" onclick="save()">حفظ اليومية</button>';
+ $('form').disabled=!admin;calc();roles()}
+function addRow(k){$(k).insertAdjacentHTML('beforeend',row(k,$(k).children.length))}
+function calc(){if(!$('now'))return;const p=bal(val('day'));let is=0;const h=p.h.map((v,i)=>v-num(val('dead'+i))-num(val('cull'+i))-num(val('sold'+i)));const tot=p.total-p.h.reduce((a,v,i)=>a+v-h[i],0)-num(val('iso'));$('now').innerHTML=h.map((v,i)=>kp('ع'+(i+1),v)).join('')+kp('الإجمالي',tot)}
+async function put(day,data){const old=recs.find(r=>(r.day||'')===(day||'')&&(day?r.data.v==2:r.data.init));const row={cycle_id:val('cycle'),section:'daily',day:day||null,data};
+ const{error}=old?await db.from('records').update(row).eq('id',old.id):await db.from('records').insert(row);
+ if(error){say('لم تُرفع: '+error.message);return}await loadRecs();say('تم الرفع للسحابة ✅')}
+function save(){if(!val('cycle')||!setup())return say('من «المزيد»: أضف دورة وأعداد العنابر أولاً');
+ const rows=k=>[...$(k).children].map((_,i)=>({n:val(k+'n'+i).trim(),in:num(val(k+'i'+i)),out:num(val(k+'o'+i))})).filter(y=>y.n);
+ const a=k=>[0,1,2,3].map(i=>num(val(k+i)));
+ const data={v:2,dead:a('dead'),cull:a('cull'),sold:a('sold'),feed:rows('feed'),med:rows('med')};
+ for(const k of['iso','temp','hum','light','water','din','dout','note'])data[k]=val(k);
+ const p=bal(val('day'));if(p.h.some((v,i)=>data.dead[i]+data.cull[i]+data.sold[i]>v))return say('العدد المخصوم أكبر من رصيد العنبر');
+ put(val('day'),data)}
+const COBB=[[7,202,180,.891],[14,570,588,1.029],[21,1116,1320,1.182],[28,1783,2359,1.322]];
+const weights=()=>recs.filter(r=>r.section==='weights').sort((a,b)=>a.data.week-b.data.week);
+function weekly(){const c=cycles.find(c=>c.id===val('cycle'));
+ $('p-week').innerHTML=COBB.map(([age,cw,cf,cr],k)=>{const rec=weights().find(r=>r.data.week===k+1),w=rec?.data.w||[],got=w.filter(v=>v>0),avg=got.length?got.reduce((a,v)=>a+v,0)/got.length:0;
+ const d=c?new Date(Date.parse(c.start_date)+(age-1)*864e5).toISOString().slice(0,10):'',birds=bal(d,true).total,fb=birds>0?sum(feedOut,d)*1000/birds:0;
+ const line=(n,a,std,dec)=>`<tr><td>${n}</td><td>${a?a.toFixed(dec):'—'}</td><td>${std}</td><td>${a?(a-std).toFixed(dec):'—'}</td></tr>`;
+ return card(`الأسبوع ${k+1} (يوم ${age})`,`<div class="g">${[0,1,2,3].map(i=>`<label>ع${i+1}${inp('w'+k+i,'جم',w[i])}</label>`).join('')}</div><table><tr><th></th><th>الفعلي</th><th>Cobb</th><th>الفرق</th></tr>${line('الوزن (جم)',avg,cw,0)}${line('علف تراكمي (جم/طائر)',avg?fb:0,cf,0)}${line('FCR',avg?fb/avg:0,cr,3)}</table><p></p><button class="btn btn-primary wide adm" onclick="saveW(${k},'${d}')">حفظ الأسبوع</button>`)}).join('');
+ if(!admin)$('p-week').querySelectorAll('input').forEach(e=>e.disabled=true);roles()}
+async function saveW(k,day){const cycle_id=val('cycle');if(!cycle_id)return say('أضف دورة أولاً');
+ const w=[0,1,2,3].map(i=>num(val('w'+k+i))),old=weights().find(r=>r.data.week===k+1),row={cycle_id,section:'weights',day,data:{week:k+1,w}};
+ const{error}=old?await db.from('records').update(row).eq('id',old.id):await db.from('records').insert(row);
+ if(error)return say('لم تُرفع: '+error.message);await loadRecs();say('تم الرفع للسحابة ✅')}
+function views(){
+ weekly();
+ const list=days(),last=list[list.length-1],u=last?.day||iso(),b=bal(u,true),init=(setup()?.data.init||[]).reduce((a,v)=>a+num(v),0),c=cycles.find(c=>c.id===val('cycle'));
+ const x=last?.data||{},dead=deadOf(x),feed=sum(feedOut,u),ws=(x.w||[]).filter(v=>v>0),lastW=weights().pop(),wk=lastW?lastW.data.w.filter(v=>v>0):ws,avg=wk.length?wk.reduce((a,v)=>a+v,0)/wk.length:0;
+ const ratio=feedOut(x)?(num(x.water)/feedOut(x)).toFixed(2):'—';
+ $('p-home').innerHTML=card(esc(c?.name||'لا توجد دورة'),`<p>آخر يومية: ${last?u:'—'} · العمر: ${c&&last?Math.round((new Date(u)-new Date(c.start_date))/864e5)+1:'—'} يوم</p><div class="g">${kp('الرصيد',b.total)}${kp('نافق اليوم',dead)}${kp('النافق التراكمي %',init?(100*sum(deadOf,u)/init).toFixed(2):'—')}${kp('العلف (طن)',(feed/1000).toFixed(2))}${kp('مياه/علف',ratio)}${kp('الوزن (جم)',avg?Math.round(avg):'—')}${kp('FCR تقريبي',avg&&b.total?(feed/(b.total*avg/1000)).toFixed(2):'—')}</div>${b.total&&dead>b.total*.001?'<p style="color:var(--danger)">⚠️ نافق اليوم أعلى من 0.1% من الرصيد</p>':''}<button class="btn btn-primary wide" onclick="share()">إرسال ملخص واتساب</button>`)
+ +card('مقارنة العنابر',`<table><tr><th>العنبر</th><th>الرصيد</th><th>نافق تراكمي</th></tr>${b.h.map((v,i)=>`<tr><td>ع${i+1}</td><td>${v}</td><td>${sum(d=>num(d.dead?.[i]),u)}</td></tr>`).join('')}</table>`);
+ const tbl=(k,n)=>card(n,'<table>'+(Object.entries(stock(k,'9')).map(([a,v])=>`<tr><td>${esc(a)}</td><td>${+v.toFixed(2)}</td></tr>`).join('')||'<tr><td>لا يوجد</td></tr>')+'</table>');
+ $('p-stock').innerHTML=tbl('feed','رصيد العلف (كجم)')+tbl('med','رصيد الأدوية')+card('رصيد السولار',sum(d=>num(d.din)-num(d.dout),'9')+' لتر');
+ $('p-log').innerHTML=card('سجل اليوميات','<table><tr><th>اليوم</th><th>نافق</th><th>علف</th><th>مياه</th><th>الرصيد</th></tr>'+[...list].reverse().map(r=>`<tr onclick="openDay('${r.day}')"><td>${r.day}</td><td>${deadOf(r.data)}</td><td>${feedOut(r.data)}</td><td>${esc(r.data.water)}</td><td>${bal(r.day,true).total}</td></tr>`).join('')+'</table><p>اضغط على اليوم لعرضه.</p>')}
+function share(){const k=[...$('p-home').querySelectorAll('.k')].map(e=>e.firstChild.textContent+': '+e.lastChild.textContent);open('https://wa.me/?text='+encodeURIComponent($('p-home').querySelector('p').textContent+'\n'+k.join('\n')))}
+function openDay(d){$('day').value=d;daily();go('daily')}
+function go(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id==='p-'+p));document.querySelectorAll('.nav-btn').forEach(e=>e.classList.toggle('active',e.dataset.p===p));scrollTo(0,0)}
+const roles=()=>document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hide',!admin));
+async function load(key,q){const{data,error}=await q;if(!error){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}return data}say('بدون اتصال: آخر بيانات محفوظة');return JSON.parse(localStorage.getItem(key)||'[]')}
+async function loadRecs(){const c=val('cycle');recs=c?await load('r_'+c,db.from('records').select('*').eq('cycle_id',c).in('section',['daily','weights']).order('day')):[];$('init').innerHTML=four('n',setup()?.data.init);views();daily()}
+async function loadCycles(id){cycles=await load('cycles',db.from('cycles').select('*').order('start_date',{ascending:false}));$('cycle').innerHTML=cycles.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if(id)$('cycle').value=id;await loadRecs()}
+async function start(){const{data:{session}}=await db.auth.getSession();if(!session)return;
+ $('login').classList.add('hide');$('nav').classList.remove('hide');$('cycle').classList.remove('hide');
+ const me=(await load('me',db.from('profiles').select('*').eq('id',session.user.id)))[0]||{};admin=me.role==='admin';$('who').textContent=admin?'المدير':'مشاهدة فقط';
+ go('home');await loadCycles();roles()}
+$('nav').innerHTML=['home:الرئيسية','daily:اليومية','week:الوزن','stock:المخازن','log:السجل','more:المزيد'].map(s=>{const[p,n]=s.split(':');return`<button class="nav-btn" data-p="${p}" onclick="go('${p}')">${n}</button>`}).join('');
+$('day').value=$('cstart').value=iso();$('day').onchange=daily;$('cycle').onchange=loadRecs;$('form').oninput=calc;
+const inits=()=>[0,1,2,3].map(i=>num(val('n'+i)));
+$('add').onclick=async()=>{const name=val('cname').trim(),init=inits();if(!name||!init.some(Boolean))return say('اكتب اسم الدورة وأعداد العنابر');const{data,error}=await db.from('cycles').insert({name,start_date:val('cstart')}).select().single();if(error)return say(error.message);await loadCycles(data.id);put(null,{init})};
+$('setinit').onclick=()=>val('cycle')&&put(null,{init:inits()});
+$('in').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:val('email').trim(),password:val('pass')});error?say('لم يتم الدخول: '+error.message):start()};
 $('out').onclick=async()=>{await db.auth.signOut({scope:'local'});localStorage.clear();location.reload()};
-$('add').onclick=async()=>{const name=$('cname').value.trim();if(!name)return say('اكتب اسم الدورة');const {error}=await db.from('cycles').insert({name,start_date:$('cstart').value});if(error)return say('لم تُحفظ: '+error.message);say('تمت إضافة الدورة');$('cname').value='';loadCycles()};
-$('save').onclick=async()=>{
-  const cycle_id=$('cycle').value;if(!cycle_id||!$('day').value)return say('أضف دورة واختر التاريخ أولاً');
-  const data={};for(const k in F){const v=$('x_'+k).value;if(v!=='')data[k]=k==='note'?v:Number(v)}
-  const row={cycle_id,section:'daily',day:$('day').value,house:Number($('house').value),data};
-  const old=found();$('save').disabled=true;
-  const {error}=old?await db.from('records').update(row).eq('id',old.id):await db.from('records').insert(row);
-  $('save').disabled=false;
-  if(error)return say('لم تُرفع للسحابة: '+error.message);
-  await loadRows();say('تم الرفع للسحابة ✅');alert('تم الرفع للسحابة ✅');
-};
-$('chp').onclick=async()=>{const password=$('np').value;if(password.length<8)return alert('اكتب 8 حروف أو أرقام على الأقل');const {error}=await db.auth.updateUser({password});if(error)return alert('لم تتغير: '+error.message);$('np').value='';alert('تم تغيير كلمة السر ✅')};
-$('cycle').onchange=loadRows;$('day').onchange=$('house').onchange=fill;
+$('chp').onclick=async()=>{if(val('np').length<8)return say('8 حروف على الأقل');const{error}=await db.auth.updateUser({password:val('np')});say(error?error.message:'تم تغيير كلمة السر ✅')};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({cycle:cycles.find(c=>c.id===val('cycle')),recs})]));a.download='backup-'+iso()+'.json';a.click()};
 start();
 </script></body></html>
