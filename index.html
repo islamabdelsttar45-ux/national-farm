@@ -2130,7 +2130,7 @@ async function pull(){const{data,error}=await q();if(error){status('بدون ا�
  ready=true;if(!c)return;
  const t=c.updated_at,seen=S.getItem('nf_sync');
  if(!seen||Date.parse(t)!==Date.parse(seen)){put(K,c.data.state);put('nf_sync',t);location.reload()}else status(admin?'محفوظ بالسحابة ✅':'مشاهدة فقط')}
-const NAV='.nav-btn,.dash-quick-btn,.sa-pill,[data-tab],#nf button';
+const NAV='.nav-btn,.dash-quick-btn,.sa-pill,[data-tab],#nf button,#btn-prev-day,#btn-next-day,.vax-tab-btn,.rep-btn,[data-arc-view],[data-dmf]';
 function lock(){const s=document.createElement('style');s.textContent='main input,main select,main textarea{pointer-events:none;opacity:.85}';document.head.append(s);
  for(const ev of['click','submit'])document.addEventListener(ev,e=>{const b=e.target.closest('button,input,label,select,textarea,form');if(b&&!b.closest(NAV)){e.preventDefault();e.stopImmediatePropagation()}},true);
  document.addEventListener('focusin',e=>{if(e.target.matches('main input,main textarea,main select'))e.target.blur()})}
@@ -2308,7 +2308,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       </div>
 
       <div class="card">
-        <h2 class="card-title">النافق اليومي لكل عنبر <span class="badge" id="dash-mort-badge">0 طائر</span></h2>
+        <h2 class="card-title">النافق حسب العنبر <span class="badge" id="dash-mort-badge">0 طائر</span></h2>
         <div id="dash-mort-filters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
           <button type="button" class="btn btn-primary btn-sm" data-dmf="all" style="padding:4px 10px;font-size:0.74rem;">الكل</button>
           <button type="button" class="btn btn-outline btn-sm" data-dmf="h1" style="padding:4px 10px;font-size:0.74rem;">ع1</button>
@@ -6728,6 +6728,27 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           if (d && d.mort && typeof d.mort[hk] !== 'undefined') return Number(d.mort[hk]) || 0;
           return 0;
         };
+
+        if (filter === 'all') {
+          const sums = houseMeta.map(function (m) { return data.reduce(function (t, s) { return t + getVal(s, m.key); }, 0); });
+          const total = sums.reduce(function (x, y) { return x + y; }, 0);
+          const R = H * 0.42, cx = W * 0.3, cy = H / 2, fs = Math.round(H * 0.085);
+          let start = -Math.PI / 2;
+          houseMeta.forEach(function (m, k) {
+            const end = start + (total ? sums[k] / total : 0) * Math.PI * 2;
+            ctx.beginPath(); ctx.arc(cx, cy, R, start, end); ctx.arc(cx, cy, R * 0.62, end, start, true); ctx.closePath();
+            ctx.fillStyle = m.color; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+            start = end;
+            const y = H * 0.2 + k * H * 0.2;
+            ctx.fillStyle = m.color; ctx.fillRect(W * 0.92, y - fs / 2, fs * 0.7, fs * 0.7);
+            ctx.fillStyle = '#152218'; ctx.textAlign = 'right'; ctx.direction = 'rtl'; ctx.font = 'bold ' + fs + 'px system-ui, sans-serif';
+            ctx.fillText(m.label + ':  ' + sums[k] + ' طائر  (' + (total ? Math.round(sums[k] * 100 / total) : 0) + '%)', W * 0.9, y + fs * 0.2);
+          });
+          ctx.textAlign = 'center'; ctx.fillStyle = '#152218'; ctx.font = 'bold ' + Math.round(fs * 1.4) + 'px system-ui, sans-serif';
+          ctx.fillText(total, cx, cy);
+          ctx.font = Math.round(fs * 0.85) + 'px system-ui, sans-serif'; ctx.fillText('إجمالي', cx, cy + fs * 1.2);
+          return;
+        }
 
         let maxVal = 5;
         data.forEach(function (s) {
