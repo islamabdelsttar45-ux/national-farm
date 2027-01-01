@@ -2136,6 +2136,22 @@
     .poultry-disease-content ul { margin:3px 0 7px; padding-right:18px; }
     .poultry-disease-content .clinical-caution { background:#fff7ed; border-right:3px solid #d97706; padding:7px 9px; border-radius:7px; margin-top:8px; }
     @media(min-width:760px) { #vdb-list { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:10px; } }
+
+    /* Simple four-section medicines menu */
+    #page-meds .meds-home { max-width:760px; margin:10px auto 18px; }
+    #page-meds .meds-home-heading { padding:14px 4px 10px; }
+    #page-meds .meds-home-heading h2 { margin:0; font-size:1.22rem; font-weight:850; color:var(--text); }
+    #page-meds .meds-home-heading p { margin:4px 0 0; color:var(--text-muted); font-size:.86rem; }
+    #page-meds .meds-main-item { width:100%; display:flex; align-items:center; gap:13px; text-align:right; padding:15px 14px; margin:0 0 10px; background:#fff; border:1px solid #dce5de; border-radius:14px; box-shadow:0 2px 8px rgba(20,50,30,.045); color:var(--text); cursor:pointer; min-height:82px; }
+    #page-meds .meds-main-item:active { transform:scale(.99); background:#f8fbf8; }
+    #page-meds .meds-main-icon { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:12px; background:#eaf4ed; color:#166534; font-size:1.45rem; font-weight:800; }
+    #page-meds .meds-main-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+    #page-meds .meds-main-copy strong { font-size:.96rem; font-weight:800; }
+    #page-meds .meds-main-copy small { color:#647368; font-size:.77rem; line-height:1.45; }
+    #page-meds .meds-chevron { color:#829187; font-size:1.7rem; line-height:1; }
+    #page-meds .meds-back { border:0; background:#eaf4ed; color:#166534; padding:10px 13px; border-radius:10px; font-weight:800; font-size:.84rem; margin:4px 0 12px; cursor:pointer; }
+    #page-meds .meds-subpage[hidden], #page-meds .meds-home[hidden] { display:none !important; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -2551,7 +2567,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           <button type="button" class="btn btn-outline btn-sm" id="btn-arc-new-cycle" style="flex:1;border-color:#d97706;color:#92400e;background:#fffbeb;">أرشفة وبدء دورة جديدة</button>
         </div>
         <div style="font-size:0.72rem;color:#64748b;margin-bottom:10px;">
-          عند بدء دورة جديدة تُحفَظ الدورة الحالية كاملةً داخل الأرشيف أولاً، ولا تُحذف أي دورة سابقة أو قاعدة بيانات أدوية أو إعدادات تنبيهات.
+          عند بدء دورة جديدة تُحفَظ الدورة الحالية في الأرشيف أولاً، ثم تُصفّر بيانات الدورة ومخزون الأدوية وقائمة الأدوية المضافة. تبقى الدورات المؤرشفة وإعدادات التنبيهات محفوظة.
         </div>
 
         <details style="margin:8px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
@@ -3129,6 +3145,40 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         </div>
       </div>
       <div class="sync-auto-card" id="sync-auto-meds" style="display:none;"></div>
+
+      <div class="meds-home" id="meds-home">
+        <div class="meds-home-heading"><h2>إدارة الأدوية</h2><p>اختر القسم الذي تريد فتحه</p></div>
+        <button type="button" class="meds-main-item" data-med-open="meds-stock"><span class="meds-main-icon">▤</span><span class="meds-main-copy"><strong>الأدوية المنصرفة والرصيد</strong><small>الصرف التراكمي، الوارد، والمتبقي من كل صنف</small></span><span class="meds-chevron">‹</span></button>
+        <button type="button" class="meds-main-item" data-med-open="meds-dose"><span class="meds-main-icon">⚖</span><span class="meds-main-copy"><strong>حاسبة الجرعات</strong><small>حساب الجرعة حسب الوزن الحي أو كمية المياه</small></span><span class="meds-chevron">‹</span></button>
+        <button type="button" class="meds-main-item" data-med-open="meds-mix"><span class="meds-main-icon">⇄</span><span class="meds-main-copy"><strong>التداخلات وخلط الأدوية</strong><small>مراجعة التوافق والتحذيرات قبل الخلط</small></span><span class="meds-chevron">‹</span></button>
+        <button type="button" class="meds-main-item" data-med-open="meds-library"><span class="meds-main-icon">▣</span><span class="meds-main-copy"><strong>قاعدة الأدوية ودليل الأمراض</strong><small>إضافة نشرات المنتجات والرجوع للمعلومات المرضية</small></span><span class="meds-chevron">‹</span></button>
+      </div>
+      <div class="meds-subpage" id="meds-stock" hidden><button type="button" class="meds-back" data-med-back>← القائمة الرئيسية للأدوية</button>
+      <div class="card" id="medicine-inventory-card">
+        <h2 class="card-title">مخزن الأدوية — الأصناف والرصيد</h2>
+        <p style="font-size:.82rem;color:#64748b;line-height:1.6;margin:0 0 12px;">أضف كل صنف مرة واحدة برصيده الافتتاحي. عند تسجيل الصرف في اليومية واختيار الصنف من القائمة، يُخصم تلقائياً من رصيده. الكميات هنا بالجرام/الكيلوجرام فقط؛ لا تخلط وحدات مختلفة للصنف نفسه.</p>
+        <div class="grid-2">
+          <div class="field"><label for="inv-med-name">اسم الدواء التجاري</label><input id="inv-med-name" type="text" placeholder="مثال: أموكسيسيلين  veterinary" /></div>
+          <div class="field"><label for="inv-med-strength">التركيز / وصف العبوة (اختياري)</label><input id="inv-med-strength" type="text" placeholder="مثال: 500 جم / 1 كجم" /></div>
+          <div class="field"><label for="inv-med-opening">الرصيد الافتتاحي (جرام)</label><input id="inv-med-opening" type="number" min="0" step="any" inputmode="decimal" placeholder="0" /></div>
+          <div class="field"><label for="inv-med-alert">حد تنبيه الرصيد (جرام، اختياري)</label><input id="inv-med-alert" type="number" min="0" step="any" inputmode="decimal" placeholder="بدون تنبيه" /></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-add-inventory-med" style="width:100%;margin-top:8px;">＋ إضافة الصنف للمخزن</button>
+        <div style="height:1px;background:#e2e8f0;margin:16px 0;"></div>
+        <h3 style="font-size:.95rem;margin:0 0 8px;">تسجيل وارد / شراء جديد</h3>
+        <div class="grid-2">
+          <div class="field"><label for="inv-in-med">الصنف</label><select id="inv-in-med"><option value="">اختر الصنف</option></select></div>
+          <div class="field"><label for="inv-in-qty">الكمية الواردة (جرام)</label><input id="inv-in-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="0" /></div>
+        </div>
+        <button type="button" class="btn btn-outline" id="btn-add-inventory-in" style="width:100%;">＋ تسجيل الوارد</button>
+        <div style="overflow-x:auto;margin-top:14px;">
+          <table style="width:100%;border-collapse:collapse;font-size:.82rem;text-align:center;">
+            <thead><tr style="background:#eef7f2;color:#0f5c3d;"><th style="padding:7px 4px;border:1px solid #d5e6dc;">الصنف</th><th style="padding:7px 4px;border:1px solid #d5e6dc;">افتتاحي</th><th style="padding:7px 4px;border:1px solid #d5e6dc;">وارد</th><th style="padding:7px 4px;border:1px solid #d5e6dc;">منصرف</th><th style="padding:7px 4px;border:1px solid #d5e6dc;">متبقي</th></tr></thead>
+            <tbody id="medicine-inventory-tbody"></tbody>
+          </table>
+        </div>
+        <p id="medicine-inventory-note" style="font-size:.78rem;color:#64748b;margin:8px 0 0;">لا توجد أصناف في المخزن بعد.</p>
+      </div>
       <div class="card">
         <h2 class="card-title">أرصدة الأدوية الحالية <span class="badge" id="meds-count-badge">0 صنف</span></h2>
         <div style="overflow-x:auto;">
@@ -3164,6 +3214,9 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         </div>
       </div>
 
+
+      </div>
+      <div class="meds-subpage" id="meds-dose" hidden><button type="button" class="meds-back" data-med-back>← القائمة الرئيسية للأدوية</button>
       <!-- Antibiotic / Medicine Dose Calculator -->
       <div class="card">
         <h2 class="card-title amber">
@@ -3334,6 +3387,32 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         </div>
       </div>
     
+
+      </div>
+      <div class="meds-subpage" id="meds-mix" hidden><button type="button" class="meds-back" data-med-back>← القائمة الرئيسية للأدوية</button>
+      <!-- Drug Comparison & Water Mixing Compatibility Tool -->
+      <div class="card" id="vdb-mix-card">
+        <h2 class="card-title amber">مقارنة الأدوية وتقييم خلطها في نفس سقوة المياه</h2>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div class="field">
+            <label for="vdb-cmp-a">المنتج الأول</label>
+            <select id="vdb-cmp-a"></select>
+          </div>
+          <div class="field">
+            <label for="vdb-cmp-b">المنتج الثاني</label>
+            <select id="vdb-cmp-b"></select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-vdb-check-mix">فحص إمكانية الخلط والمقارنة</button>
+        <div id="vdb-mix-result"></div>
+        <div class="dash-note" style="margin-top:8px;">
+          <strong>قاعدة سلامة إلزامية:</strong> عدم وجود معلومات عن التداخل الدوائي <strong>لا يعني أبداً أن الخلط آمن</strong>. لا تخلط أي منتجين في نفس التانك دون توافق موثّق في نشرة الشركة أو موافقة الطبيب البيطري.
+        </div>
+      </div>
+
+
+      </div>
+      <div class="meds-subpage" id="meds-library" hidden><button type="button" class="meds-back" data-med-back>← القائمة الرئيسية للأدوية</button>
       <!-- Veterinary Drugs Database -->
       <div class="card" id="vdb-card">
         <h2 class="card-title">قاعدة بيانات الأدوية البيطرية <span class="badge" id="vdb-count-badge">0 منتج</span></h2>
@@ -3385,26 +3464,6 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         <div id="vdb-list"></div>
       </div>
 
-      <!-- Drug Comparison & Water Mixing Compatibility Tool -->
-      <div class="card" id="vdb-mix-card">
-        <h2 class="card-title amber">مقارنة الأدوية وتقييم خلطها في نفس سقوة المياه</h2>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="vdb-cmp-a">المنتج الأول</label>
-            <select id="vdb-cmp-a"></select>
-          </div>
-          <div class="field">
-            <label for="vdb-cmp-b">المنتج الثاني</label>
-            <select id="vdb-cmp-b"></select>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-vdb-check-mix">فحص إمكانية الخلط والمقارنة</button>
-        <div id="vdb-mix-result"></div>
-        <div class="dash-note" style="margin-top:8px;">
-          <strong>قاعدة سلامة إلزامية:</strong> عدم وجود معلومات عن التداخل الدوائي <strong>لا يعني أبداً أن الخلط آمن</strong>. لا تخلط أي منتجين في نفس التانك دون توافق موثّق في نشرة الشركة أو موافقة الطبيب البيطري.
-        </div>
-      </div>
-
       <!-- Evidence-based poultry disease reference -->
       <div class="card poultry-reference-card" id="poultry-disease-library">
         <div class="poultry-ref-head">
@@ -3425,6 +3484,8 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         </div>
         <div id="poultry-disease-list" class="poultry-disease-list"></div>
         <div class="poultry-ref-foot">قاعدة الجرعات: لا تُعرض جرعة عامة في هذا الدليل. الجرعة وفترة السحب تُؤخذان من نشرة المنتج التجاري المحدد، مع مراعاة التسجيل المحلي وطريق الإعطاء.</div>
+      </div>
+
       </div>
 </section>
 
@@ -4343,6 +4404,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           },
           currentDay: 1,
           days: {},
+          medicineInventory: [],
           weekly: {
             7: '',
             14: '',
@@ -4364,6 +4426,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
             }),
             currentDay: Math.max(1, parseInt(parsed.currentDay, 10) || 1),
             days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+            medicineInventory: Array.isArray(parsed.medicineInventory) ? parsed.medicineInventory : [],
             weekly: Object.assign(def.weekly, parsed.weekly || {})
           });
           return merged;
@@ -4740,16 +4803,17 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       document.getElementById('btn-reset-cycle').addEventListener('click', function () {
         openConfirm(
           'بدء دورة جديدة',
-          'سيتم مسح بيانات الدورة الحالية بالكامل من هذا الجهاز. تأكد من تصدير نسخة احتياطية أولًا.',
+          'سيتم تصفير بيانات الدورة الحالية ومخزون الأدوية وقائمة الأدوية التي أضفتها. سيبقى أرشيف الدورات محفوظًا. تأكد من تصدير نسخة احتياطية أولًا.',
           function () {
             const preservedArchive = Array.isArray(state.cyclesArchive) ? state.cyclesArchive : [];
-            const preservedDrugs = Array.isArray(state.vetDrugsDb) ? state.vetDrugsDb : null;
             const preservedAlerts = state.smartAlertsConfig || null;
             const preservedFinHistory = Array.isArray(state.financeHistory) ? state.financeHistory : null;
             const preservedLogo = state.setup && state.setup.farmLogoDataUrl ? state.setup.farmLogoDataUrl : null;
             state = createDefaultState();
+            // Start a genuinely clean cycle: medicine stock and user-maintained drug catalogue are reset too.
+            state.medicineInventory = [];
+            state.vetDrugsDb = [];
             if (preservedArchive.length) state.cyclesArchive = preservedArchive;
-            if (preservedDrugs) state.vetDrugsDb = preservedDrugs;
             if (preservedAlerts) state.smartAlertsConfig = preservedAlerts;
             if (preservedFinHistory) state.financeHistory = preservedFinHistory;
             if (preservedLogo) state.setup.farmLogoDataUrl = preservedLogo;
@@ -4758,7 +4822,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
             renderDaily();
             renderWeekly();
             updateHeader();
-            showToast('تم مسح البيانات وبدء دورة جديدة', 'success');
+            showToast('تم تصفير بيانات الدورة ومخزون الأدوية وبدء دورة جديدة', 'success');
           }
         );
       });
@@ -4944,7 +5008,8 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
               </div>
               <div class="field" style="margin-bottom:8px;">
                 <label>الصنف</label>
-                <input type="text" class="med-input" data-idx="${i}" data-field="name" list="known-meds" value="${escAttr(m.name)}" placeholder="مثال: أملاح / فيتامينات" />
+                <select class="med-inventory-select" data-idx="${i}" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px;"><option value="">صرف غير مرتبط بالمخزن (سجل قديم/يدوي)</option>${(state.medicineInventory || []).map(function (it) { return '<option value="' + escAttr(it.id) + '" ' + (m.inventoryId === it.id ? 'selected' : '') + '>' + escAttr(it.name) + ' — المتاح ' + fmtDec(getInventoryBalance(it.id), 1) + ' جم</option>'; }).join('')}</select>
+                <input type="text" class="med-input" data-idx="${i}" data-field="name" list="known-meds" value="${escAttr(m.name)}" placeholder="اسم الدواء (للسجل اليدوي)" />
               </div>
               <div class="item-balances">
                 <div class="bal-chip">
@@ -4989,11 +5054,22 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         });
         container.innerHTML = html;
 
+        container.querySelectorAll('.med-inventory-select').forEach(function (el) {
+          el.addEventListener('change', function () {
+            const idx = parseInt(el.dataset.idx, 10);
+            const item = (state.medicineInventory || []).find(function (x) { return x.id === el.value; });
+            const row = getDayObj(state.currentDay).meds[idx];
+            row.inventoryId = el.value || '';
+            if (item) row.name = item.name;
+            saveState(); renderMedList(); updateDailyCalculatedUI();
+          });
+        });
         container.querySelectorAll('.med-input').forEach(function (el) {
           el.addEventListener('input', function () {
             const idx = parseInt(el.dataset.idx, 10);
             const field = el.dataset.field;
             getDayObj(state.currentDay).meds[idx][field] = el.value;
+            if (field === 'name') getDayObj(state.currentDay).meds[idx].inventoryId = '';
             updateDailyCalculatedUI();
             scheduleSave();
           });
@@ -9218,6 +9294,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 
       // -------------------- Init --------------------
       bindSetupInputs();
+      bindMedicineInventory();
       bindDailyInputs();
       bindVetEvents();
       updateHeader();
@@ -9502,8 +9579,73 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         }
       }
 
+      // -------------------- Independent medicine inventory --------------------
+      function getInventoryBalance(id) {
+        const item = (state.medicineInventory || []).find(function (x) { return x.id === id; });
+        if (!item) return 0;
+        let incoming = num(item.openingG);
+        (Array.isArray(item.receipts) ? item.receipts : []).forEach(function (r) { incoming += num(r.qtyG); });
+        let dispensed = 0;
+        Object.keys(state.days || {}).forEach(function (dayKey) {
+          const d = state.days[dayKey];
+          (Array.isArray(d && d.meds) ? d.meds : []).forEach(function (m) {
+            if (m.inventoryId === id) dispensed += medPairToG(m.outKg, m.outG);
+          });
+        });
+        return incoming - dispensed;
+      }
+
+      function renderMedicineInventory() {
+        const items = state.medicineInventory || [];
+        const body = document.getElementById('medicine-inventory-tbody');
+        const select = document.getElementById('inv-in-med');
+        if (select) select.innerHTML = '<option value="">اختر الصنف</option>' + items.map(function (it) { return '<option value="' + escAttr(it.id) + '">' + escAttr(it.name) + '</option>'; }).join('');
+        if (!body) return;
+        if (!items.length) {
+          body.innerHTML = '<tr><td colspan="5" style="padding:12px;color:#64748b;">لا توجد أصناف مخزنية. ابدأ بإضافة صنف ورصيده الافتتاحي.</td></tr>';
+          return;
+        }
+        body.innerHTML = items.map(function (it) {
+          const receipts = (it.receipts || []).reduce(function (a, r) { return a + num(r.qtyG); }, 0);
+          const dispensed = Object.keys(state.days || {}).reduce(function (sum, k) { return sum + ((state.days[k].meds || []).reduce(function (a, m) { return a + (m.inventoryId === it.id ? medPairToG(m.outKg, m.outG) : 0); }, 0)); }, 0);
+          const bal = num(it.openingG) + receipts - dispensed;
+          const alert = num(it.alertG);
+          const status = bal < 0 ? ' — رصيد بالسالب: راجع الصرف' : (alert > 0 && bal <= alert ? ' — وصل لحد التنبيه' : '');
+          return '<tr><td style="padding:7px 4px;border:1px solid #e2e8f0;font-weight:700;">' + escAttr(it.name) + (it.strength ? '<div style="font-size:.72rem;color:#64748b;">' + escAttr(it.strength) + '</div>' : '') + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(num(it.openingG),1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(receipts,1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(dispensed,1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;font-weight:800;color:' + (bal < 0 || (alert > 0 && bal <= alert) ? '#b45309' : '#0f5c3d') + ';">' + fmtDec(bal,1) + status + '</td></tr>';
+        }).join('');
+      }
+
+      function bindMedicineInventory() {
+        const addBtn = document.getElementById('btn-add-inventory-med');
+        if (addBtn) addBtn.addEventListener('click', function () {
+          const name = (document.getElementById('inv-med-name').value || '').trim();
+          const opening = document.getElementById('inv-med-opening').value;
+          if (!name) { showToast('اكتب اسم الدواء أولاً', 'error'); return; }
+          if (!hasVal(opening) || num(opening) < 0) { showToast('أدخل الرصيد الافتتاحي بالجرام', 'error'); return; }
+          const duplicate = (state.medicineInventory || []).some(function (x) { return x.name.trim().toLowerCase() === name.toLowerCase(); });
+          if (duplicate) { showToast('الصنف موجود بالفعل؛ استخدم تسجيل الوارد لإضافة كمية', 'error'); return; }
+          if (!Array.isArray(state.medicineInventory)) state.medicineInventory = [];
+          state.medicineInventory.push({ id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2,7), name: name, strength: (document.getElementById('inv-med-strength').value || '').trim(), openingG: num(opening), alertG: num(document.getElementById('inv-med-alert').value), receipts: [] });
+          ['inv-med-name','inv-med-strength','inv-med-opening','inv-med-alert'].forEach(function (id) { document.getElementById(id).value = ''; });
+          saveState(); renderMedicineInventory(); renderMedList(); showToast('تمت إضافة الصنف للمخزن');
+        });
+        const inBtn = document.getElementById('btn-add-inventory-in');
+        if (inBtn) inBtn.addEventListener('click', function () {
+          const id = document.getElementById('inv-in-med').value;
+          const qty = document.getElementById('inv-in-qty').value;
+          const item = (state.medicineInventory || []).find(function (x) { return x.id === id; });
+          if (!item) { showToast('اختر صنفاً من المخزن', 'error'); return; }
+          if (!hasVal(qty) || num(qty) <= 0) { showToast('أدخل كمية وارد أكبر من صفر', 'error'); return; }
+          if (!Array.isArray(item.receipts)) item.receipts = [];
+          item.receipts.push({ qtyG: num(qty), date: getTodayISO() });
+          document.getElementById('inv-in-qty').value = '';
+          saveState(); renderMedicineInventory(); renderMedList(); renderMedsTab(); showToast('تم تسجيل الوارد وتحديث الرصيد');
+        });
+      }
+
       // -------------------- Page: الأدوية --------------------
       function renderMedsTab() {
+        renderMedicineInventory();
         const agg = (typeof computeCycleAggregates === 'function') ? computeCycleAggregates() : (window.computeCycleAggregates ? window.computeCycleAggregates() : null);
         const names = Object.keys(agg.medStats);
         const badge = document.getElementById('meds-count-badge');
@@ -12367,6 +12509,8 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
             totalWaterL: totalWaterL,
             healthCasesCount: healthArr.length,
             healthSummary: healthCompact,
+            medicineInventory: JSON.parse(JSON.stringify(Array.isArray(state.medicineInventory) ? state.medicineInventory : [])),
+            vetDrugsDb: JSON.parse(JSON.stringify(Array.isArray(state.vetDrugsDb) ? state.vetDrugsDb : [])),
             vaxTotal: vaxArr.length,
             vaxDone: vaxDone,
             envLogsCount: envArr.length,
@@ -12616,19 +12760,22 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           const snap = buildCurrentSnapshot();
           list.push(snap);
 
-          // Reset active working cycle ONLY — never delete archive, financeHistory, vetDrugsDb, smartAlertsConfig!
+          // Reset all cycle-specific records, including medicine stock and the user-maintained medicine catalogue.
+          // The completed cycle snapshot remains safely stored in cyclesArchive.
           state.days = {};
           state.feedReceipts = [];
           state.feedIssues = [];
           state.envLogs = [];
           state.healthCases = [];
           state.vaccinations = [];
+          state.medicineInventory = [];
+          state.vetDrugsDb = [];
           state.finance = { cycleName: 'الدورة الحالية', costs: {}, sales: [] };
           if (state.setup) state.setup.startDate = new Date().toISOString().slice(0, 10);
 
           saveState();
           renderArchive();
-          showToast('تم حفظ الدورة السابقة وبدء دورة جديدة بنجاح', 'success');
+          showToast('تمت أرشفة الدورة السابقة وتصفير بيانات الدورة ومخزون الأدوية بنجاح', 'success');
           setTimeout(function () { window.location.reload(); }, 900);
         });
 
@@ -13731,6 +13878,31 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
     render();
   }));
   render();
+})();
+</script>
+
+
+<script>
+(function () {
+  const root = document.getElementById('page-meds');
+  if (!root) return;
+  const home = root.querySelector('#meds-home');
+  function showPanel(id) {
+    home.hidden = true;
+    root.querySelectorAll('.meds-subpage').forEach(p => { p.hidden = p.id !== id; });
+    const panel = root.querySelector('#' + id);
+    if (panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function showHome() {
+    root.querySelectorAll('.meds-subpage').forEach(p => { p.hidden = true; });
+    home.hidden = false;
+    home.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  root.addEventListener('click', function (e) {
+    const open = e.target.closest('[data-med-open]');
+    if (open) { showPanel(open.getAttribute('data-med-open')); return; }
+    if (e.target.closest('[data-med-back]')) showHome();
+  });
 })();
 </script>
 
