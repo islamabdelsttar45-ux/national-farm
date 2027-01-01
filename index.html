@@ -3666,6 +3666,11 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
               <label for="hr-signs">الأعراض أو الملاحظة الرئيسية</label>
               <textarea id="hr-signs" rows="2" placeholder="مثال: خمول، عطس، انتفاش ريش، إسهال..."></textarea>
             </div>
+            <div id="hr-drug-suggestions" style="margin:8px 0 12px;padding:10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;">
+              <div style="font-weight:800;color:#1e40af;margin-bottom:4px;">اقتراحات من قاعدة الأدوية والمخزون</div>
+              <div id="hr-drug-suggestions-list" style="font-size:.8rem;color:#475569;">أدخل المرض أو الاشتباه والأعراض لعرض المنتجات المطابقة المسجلة بالمزرعة.</div>
+              <div style="font-size:.7rem;color:#64748b;margin-top:6px;">الاقتراح استرشادي حسب دواعي الاستعمال المدخلة في نشرة المنتج؛ لا يمثل تشخيصاً أو وصفة، ولا يخصم أي كمية من المخزون.</div>
+            </div>
             <div class="grid-2" style="margin-bottom:10px;">
               <div class="field">
                 <label for="hr-meds">العلاج المستخدم</label>
@@ -8043,6 +8048,63 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         });
       }
 
+      function renderHealthDrugSuggestions() {
+        const box = document.getElementById('hr-drug-suggestions-list');
+        if (!box) return;
+        const query = [
+          document.getElementById('hr-disease')?.value || '',
+          document.getElementById('hr-signs')?.value || '',
+          document.getElementById('hr-prelim')?.value || '',
+          document.getElementById('hr-confirmed')?.value || ''
+        ].join(' ');
+        const q = normalizeArabic(query);
+        if (q.length < 3) {
+          box.textContent = 'أدخل المرض أو الاشتباه والأعراض لعرض المنتجات المطابقة المسجلة بالمزرعة.';
+          return;
+        }
+        const tokens = q.split(' ').filter(t => t.length >= 3);
+        const inventory = Array.isArray(state.medicineInventory) ? state.medicineInventory : [];
+        const db = ensureVetDrugsDb();
+        const matches = db.map(p => {
+          const indication = normalizeArabic(p.indications || '');
+          if (!indication) return null;
+          const hits = tokens.filter(t => indication.includes(t));
+          if (!hits.length) return null;
+          const inv = inventory.find(it => normalizeArabic(it.name) === normalizeArabic(p.brandName) || normalizeArabic(p.brandName).includes(normalizeArabic(it.name)) || normalizeArabic(it.name).includes(normalizeArabic(p.brandName)));
+          if (!inv) return null;
+          const balance = getInventoryBalance(inv.id);
+          return { p, inv, balance, hits: hits.length };
+        }).filter(Boolean).sort((a,b) => b.hits-a.hits);
+        if (!matches.length) {
+          box.innerHTML = 'لا توجد حالياً منتجات مسجلة بالمخزن تطابق دواعي استعمالها النص المدخل. راجع كتابة دواعي الاستعمال في قاعدة المنتجات، وتأكد من تطابق اسم المنتج مع صنف المخزن.';
+          return;
+        }
+        const history = ensureHealthCases();
+        box.innerHTML = matches.map(m => {
+          const usedBefore = history.filter(c => (c.medicines || '').toLowerCase().includes((m.p.brandName || '').toLowerCase()) || (c.activeIngredient || '').toLowerCase().includes((m.p.activeIngredient || '').toLowerCase()));
+          const available = m.balance > 0;
+          return `<div style="background:#fff;border:1px solid ${available?'#cbd5e1':'#fecaca'};border-radius:8px;padding:8px;margin-top:7px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+              <strong>${escAttr(m.p.brandName || 'منتج غير مسمى')}</strong>
+              <span style="font-size:.72rem;font-weight:700;color:${available?'#166534':'#b91c1c'}">${available?'متاح بالمخزن':'غير متاح / رصيد صفر'}</span>
+            </div>
+            <div style="font-size:.76rem;color:#334155;margin-top:3px;">المادة الفعالة: ${escAttr(m.p.activeIngredient || 'غير مسجلة')} | التركيز: ${escAttr(m.p.concentration || 'غير مسجل')}</div>
+            <div style="font-size:.76rem;color:#334155;">الرصيد: ${fmtDec(m.balance,1)} ${escAttr(m.inv.unit || 'جم')} | دواعي الاستعمال: ${escAttr(m.p.indications || '—')}</div>
+            ${m.p.sourceRef ? `<div style="font-size:.7rem;color:#64748b;">المرجع: ${escAttr(m.p.sourceRef)}</div>` : '<div style="font-size:.7rem;color:#92400e;">تنبيه: لم يُسجل مرجع للنشرة.</div>'}
+            ${usedBefore.length ? `<div style="font-size:.72rem;color:#7c3aed;margin-top:3px;">سجل الاستخدام السابق: ${usedBefore.slice(-3).map(c => escAttr((c.disease || 'حالة غير مسماة') + ' — الاستجابة: ' + (c.response || 'غير مسجلة'))).join(' | ')}</div>` : '<div style="font-size:.72rem;color:#64748b;margin-top:3px;">لا يوجد استخدام سابق مسجل لهذا المنتج في الحالات الصحية.</div>'}
+            <button type="button" class="btn btn-outline btn-sm btn-hr-use-suggestion" data-brand="${escAttr(m.p.brandName || '')}" data-active="${escAttr(m.p.activeIngredient || '')}" ${available?'':'disabled'} style="margin-top:6px;min-height:30px;">إضافة إلى خانة العلاج</button>
+          </div>`;
+        }).join('');
+        box.querySelectorAll('.btn-hr-use-suggestion').forEach(btn => btn.addEventListener('click', () => {
+          const meds = document.getElementById('hr-meds');
+          const active = document.getElementById('hr-active');
+          const brand = btn.dataset.brand || '';
+          meds.value = meds.value ? meds.value + '، ' + brand : brand;
+          if (active && btn.dataset.active) active.value = active.value ? active.value + '، ' + btn.dataset.active : btn.dataset.active;
+          showToast('تمت إضافة المنتج لخطة الحالة فقط؛ لم يتم صرفه أو خصم المخزون', 'success');
+        }));
+      }
+
       function resetHrForm() {
         document.getElementById('hr-edit-id').value = '';
         document.getElementById('hr-form-badge').textContent = 'حالة جديدة';
@@ -8062,6 +8124,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         document.getElementById('hr-mort-after').value = '';
         hrDraftImages = [];
         renderHrDraftThumbs();
+        renderHealthDrugSuggestions();
       }
 
       function openHrImgModal(dataUrl, caption) {
@@ -8214,6 +8277,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
             document.getElementById('hr-mort-after').value = c.mortAfter || '';
             hrDraftImages = Array.isArray(c.images) ? c.images.slice() : [];
             renderHrDraftThumbs();
+            renderHealthDrugSuggestions();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         });
@@ -8266,6 +8330,10 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         renderHrDraftThumbs();
       });
 
+      ['hr-disease','hr-signs','hr-prelim','hr-confirmed'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', renderHealthDrugSuggestions);
+      });
       const btnHrSave = document.getElementById('btn-hr-save');
       if (btnHrSave) btnHrSave.addEventListener('click', function () {
         const disease = (document.getElementById('hr-disease').value || '').trim();
