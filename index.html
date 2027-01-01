@@ -2230,6 +2230,11 @@ addEventListener('DOMContentLoaded',async()=>{
 function touchOn(){for(const ev of['pointerdown','input'])document.addEventListener(ev,e=>{if(!e.target.closest('#nf'))touched=true},true)}
 })();
 </script>
+
+<style>
+.mix-picker-wrap{position:relative}.mix-picker-list{position:relative;z-index:20;max-height:230px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin-top:4px;box-shadow:0 8px 22px rgba(15,23,42,.12)}
+.mix-picker-option{display:block;width:100%;text-align:right;padding:9px 11px;border:0;border-bottom:1px solid #eef2f7;background:#fff;color:#0f172a;font:inherit;cursor:pointer}.mix-picker-option:last-child{border-bottom:0}.mix-picker-option:active,.mix-picker-option:hover{background:#eff6ff}.mix-picker-option small{display:block;color:#64748b;font-size:.76rem;margin-top:2px}.mix-product-info{font-size:.78rem;line-height:1.6;color:#334155;margin-top:5px;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;display:none}.mix-product-info.show{display:block}
+</style>
 </head>
 <body>
   <header class="app-header">
@@ -3457,13 +3462,17 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       <div class="card" id="vdb-mix-card">
         <h2 class="card-title amber">مقارنة الأدوية وتقييم خلطها في نفس سقوة المياه</h2>
         <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="vdb-cmp-a">المنتج الأول</label>
-            <select id="vdb-cmp-a"></select>
+          <div class="field mix-picker-wrap">
+            <label for="vdb-cmp-a">المنتج الأول — ابحث واختر من مخزن الأدوية</label>
+            <input id="vdb-cmp-a" type="text" autocomplete="off" placeholder="اضغط للبحث في أصناف المخزن" aria-autocomplete="list" aria-expanded="false">
+            <div id="vdb-cmp-a-list" class="mix-picker-list" hidden></div>
+            <div id="vdb-cmp-a-info" class="mix-product-info" aria-live="polite"></div>
           </div>
-          <div class="field">
-            <label for="vdb-cmp-b">المنتج الثاني</label>
-            <select id="vdb-cmp-b"></select>
+          <div class="field mix-picker-wrap">
+            <label for="vdb-cmp-b">المنتج الثاني — ابحث واختر من مخزن الأدوية</label>
+            <input id="vdb-cmp-b" type="text" autocomplete="off" placeholder="اضغط للبحث في أصناف المخزن" aria-autocomplete="list" aria-expanded="false">
+            <div id="vdb-cmp-b-list" class="mix-picker-list" hidden></div>
+            <div id="vdb-cmp-b-info" class="mix-product-info" aria-live="polite"></div>
           </div>
         </div>
         <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-vdb-check-mix">فحص إمكانية الخلط والمقارنة</button>
@@ -8405,62 +8414,42 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 
       // Expanded grounded pairwise compatibility rules (59-video pharmacology knowledge base)
       function evaluateDrugMix(drugA, drugB) {
-        const norm = d => ((d.activeIngredient || '') + ' ' + (d.brandName || '')).toLowerCase();
+        const normText = v => String(v || '').toLowerCase().replace(/[ـ\s\-_/،,؛;()\[\]]+/g, ' ').trim();
+        const norm = d => normText([d.activeIngredient, d.brandName].filter(Boolean).join(' '));
         const a = norm(drugA), b = norm(drugB);
-        const has = (txt, terms) => terms.some(t => txt.includes(t));
+        const has = (txt, terms) => terms.some(t => txt.includes(normText(t)));
         const pair = (x, y) => (has(a, x) && has(b, y)) || (has(a, y) && has(b, x));
-
-        if (drugA.banned || drugB.banned) {
-          return {cls:'conflict',title:'تحذير تنظيمي — راجع حالة تسجيل المنتج',conflict:'أحد المنتجين موسوم داخل قاعدة البيانات بأنه غير مسموح؛ لا تستخدمه قبل التحقق من الجهة التنظيمية.',documentedCompat:'لا يُقيّم الخلط قبل حسم قانونية الاستخدام.',chemRisk:'غير قابل للتقييم قبل حسم قانونية الاستخدام.',separate:'لا تستخدم المنتج الموسوم قبل التحقق من تسجيله للدواجن المنتجة للغذاء.',ref:'بيانات المنتج المحفوظة داخل التطبيق؛ يلزم التحقق من النشرة والجهة التنظيمية.'};
-        }
-        if (pair(['كلورامفينيكول','chloramphenicol'], [''])) {
-          return {cls:'conflict',title:'محظور عالمياً في الدواجن المنتجة للغذاء',conflict:'الكلورامفينيكول محظور استخدامه في حيوانات الغذاء لخطر سميته على الإنسان.',documentedCompat:'ممنوع الاستخدام والخلط.',chemRisk:'خطر تنظيمي وصحي شديد.',separate:'استبدله ببديل مسجّل ومعتمد (مثل الفلورفينيكول وفق النشرة).',ref:'قواعد التسجيل البيطري ومراجع فارما الدواجن.'};
-        }
-        if (pair(['تيامولين','tiamulin','فالينيمولين','valnemulin'], ['مونينسين','monensin','سالينومايسين','salinomycin','ناراسين','narasin','مادوراميسين','maduramicin','أيونوفور','ionophore'])) {
-          return {cls:'conflict',title:'تداخل سمّي قاتل — ممنوع التزامن',conflict:'التيامولين/الفالينيمولين يثبط إنزيمات الكبد CYP450 مما يسبب تراكماً سمّياً قاتلاً للأيونوفورات (Monensin, Salinomycin, Narasin).',documentedCompat:'غير متوافق نهائياً.',chemRisk:'تسمم حاد ونفوق مرتفع.',separate:'يُمنع الجمع تماماً مع ضرورة مراجعة فترة الفصل في النشرة (تصل غالباً إلى 7 أيام قبل/بعد).',ref:'نشرات Tiamulin والأيونوفورات ومراجع فارما الدواجن.'};
-        }
-        if (pair(['أمبروليوم','amprolium'], ['فيتامين ب1','thiamine','vitamin b1','ثيامين'])) {
-          return {cls:'caution',title:'تضاد دوائي — تجنب التزامن',conflict:'الأمبروليوم مضاد للثيامين (فيتامين ب1)؛ إعطاؤهما معاً يُضعف فعالية علاج الكوكسيديا.',documentedCompat:'لا يُنصح بالجمع أثناء فترة العلاج.',chemRisk:'تضاد وظيفي يقلل الكفاءة العلاجية.',separate:'افصل فيتامين ب1 عن فترة علاج الأمبروليوم وفق النشرة والطبيب البيطري.',ref:'نشرات Amprolium ومراجع التداخل مع Thiamine.'};
-        }
-        if (pair(['أموكسيسيلين','amoxicillin','أمبيسيلين','ampicillin'], ['أمبروليوم','amprolium'])) {
-          return {cls:'caution',title:'يفضّل الفصل بسقوة منفصلة',conflict:'اجتماع الأموكسيسيلين مع الأمبروليوم في نفس السقوة قد يؤثر في الاستفادة المثلى من أحدهما حسب درجة حموضة الماء.',documentedCompat:'غير موصى بالجمع المباشر في نفس الخزان.',chemRisk:'احتمال تأثر الثبات أو الامتصاص في ماء الشرب.',separate:'استخدم سقوة منفصلة لكل دواء بدلاً من خلطهما في تانك واحد.',ref:'إرشادات فارما الدواجن (محاضرات البنسلين والأمبروليوم).'};
-        }
-        if (pair(['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','تتراسيكلين','tetracycline','إنروفلوكساسين','enrofloxacin','ديفلوكساسين','difloxacin','فلوميكوين','flumequine','سيبروفلوكساسين','ciprofloxacin'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals','إلكتروليت','electrolyte'])) {
-          return {cls:'caution',title:'انخفاض الامتصاص (معقدات غير قابلة للامتصاص)',conflict:'ترتبط التتراسيكلينات والفلوروكوينولونات بالمعادن متعددة التكافؤ (الكالسيوم/الماغنسيوم/الحديد) فينخفض امتصاصها بشدة.',documentedCompat:'لا يُفترض صلاحية الجمع في ماء الشرب.',chemRisk:'تكوين معقدات (Chelation) تقلل التوافر الحيوي.',separate:'افصل عن المعادن/الإلكتروليتات وراقب عسر المياه وفق نشرة المنتج.',ref:'نشرات Tetracyclines/Fluoroquinolones ومحاضرات فارما الدواجن.'};
-        }
-        if (pair(['سلفا','sulfa','سلفاديميدين','sulfadimidine','سلفاكينوكسالين','sulfaquinoxaline','سلفاميثوكسازول','sulfamethoxazole'], ['حمض','أحماض','acid','organic acid','هيكسامين','hexamine','paba'])) {
-          return {cls:'conflict',title:'تعارض مع السلفا — خطر ترسّب أو إبطال مفعول',conflict:'المحمضات تزيد خطر ترسّب بلورات السلفا في الكلى، بينما PABA يبطل عمل السلفا مباشرة، والهيكسامين قد يولّد ترسيباً معوياً.',documentedCompat:'غير متوافق في نفس السقوة.',chemRisk:'خطر اعتلال كلوي أو فشل علاجي.',separate:'تجنّب الأحماض ومشتقات PABA مع السلفا وحافظ على إدرار جيد وماء قلوي معتدل إن أوصى الطبيب.',ref:'محاضرات السلفوناميد في فارما الدواجن.'};
-        }
-        if (pair(['حمض عضوي','أحماض عضوية','organic acid','organic acids','مضاد سموم','antitoxin','غسيل كلوي','renal wash','مدر بول','ليكتين','lectin'], ['لقاح حي','live vaccine','لقاحات حية','تحصين'])) {
-          return {cls:'caution',title:'لا يُخلط مع اللقاح الحي (فصل إلزامي)',conflict:'المحمضات ومطهرات المياه ومضادات السموم قد تُفقد اللقاح الحي حيويته أو تُعيق الاستجابة المناعية.',documentedCompat:'غير متوافق مع ماء التحصين.',chemRisk:'ضعف كفاءة التحصين.',separate:'أوقفها قبل وبعد التحصين الحي (والليكتين 2–3 أيام حول التحصين) وفق تعليمات اللقاح.',ref:'تعليمات اللقاحات وإرشادات فارما الدواجن.'};
-        }
-        const cidalList = ['أموكسيسيلين','amoxicillin','أمبيسيلين','ampicillin','سيفرادين','cephradine','سيفتيوفور','ceftiofur','فلوميكوين','flumequine','ديفلوكساسين','difloxacin','إنروفلوكساسين','enrofloxacin','كوليستين','colistin','أبراميسين','apramycin','نيومايسين','neomycin','باستراسين','bacitracin','سبيكتينومايسين','spectinomycin'];
-        const staticList = ['تايلوزين','tylosin','تلميكوزين','tilmicosin','تيلفالوسين','tylvalosin','إريثرومايسين','erythromycin','سبيرامايسين','spiramycin','دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','فلورفينيكول','florfenicol','ثيامفينيكول','thiamphenicol','لينكومايسين','lincomycin','تيامولين','tiamulin'];
-        const jokerList = ['كوليستين','colistin','نيومايسين','neomycin'];
-        const r30 = ['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','تتراسيكلين','tetracycline','سبيكتينومايسين','spectinomycin','أبراميسين','apramycin','نيومايسين','neomycin'];
-        const r50 = ['تايلوزين','tylosin','تلميكوزين','tilmicosin','تيلفالوسين','tylvalosin','إريثرومايسين','erythromycin','سبيرامايسين','spiramycin','لينكومايسين','lincomycin','فلورفينيكول','florfenicol','ثيامفينيكول','thiamphenicol','تيامولين','tiamulin'];
-
-        if (pair(r30, r30) && !(a === b)) {
-          return {cls:'caution',title:'تنافس على نفس موقع العمل (30S + 30S)',conflict:'كلا الدواءين يستهدف تحت الوحدة الريبوسومية 30S، ما قد يسبب تنافساً دوائياً وتقليل الفائدة.',documentedCompat:'يفضّل تجنّب الجمع ما لم تكن تركيبة تجارية معتمدة.',chemRisk:'تضاد تنافسي داخل البكتيريا.',separate:'استخدم بديلاً من آلية عمل مختلفة أو استشر الطبيب البيطري.',ref:'القواعد العامة لخلط المضادات الحيوية (فارما الدواجن).'};
-        }
-        if (pair(r50, r50) && !(a === b)) {
-          return {cls:'caution',title:'تنافس على نفس موقع العمل (50S + 50S)',conflict:'كلا الدواءين يستهدف تحت الوحدة الريبوسومية 50S، ما قد يضعف الأثر التآزري.',documentedCompat:'يفضّل تجنّب الجمع ما لم تكن تركيبة تجارية معتمدة.',chemRisk:'تضاد تنافسي داخل البكتيريا.',separate:'اختر دواءً يعمل على موقع مختلف أو افصل الاستخدام.',ref:'القواعد العامة لخلط المضادات الحيوية (فارما الدواجن).'};
-        }
-        if (pair(cidalList, staticList)) {
-          if (has(a, jokerList) || has(b, jokerList)) {
-            return {cls:'compat',title:'متوافق استثنائياً (جوكر معوي)',conflict:'رغم الجمع بين قاتل وموقف، يعمل الكوليستين/النيومايسين موضعياً داخل الأمعاء كـ«جوكر» دون تضاد جهازي كبير.',documentedCompat:'توليفة شائعة في الدواجن وفق نشرات معتمدة (بعد التأكد من عدم الخلط الفيزيائي المباشر إن لم توثّقه النشرة).',chemRisk:'تحقق من صفاء المحلول وعدم الترسب عند التركيز العالي.',separate:'راجع النشرة التجارية لكل منتج للتأكد من طريقة الذوبان ومدة السحب.',ref:'قاعدة الجوكر المعوي — محاضرات فارما الدواجن.'};
-          }
-          return {cls:'conflict',title:'تضاد محتمل: قاتل (Cidal) + موقف (Static)',conflict:'المضاد الموقف يبطئ نمو البكتيريا مما يضعف عمل المضاد القاتل الذي يحتاج بكتيريا نشطة.',documentedCompat:'تجنّب الجمع إلا بتركيبة موثقة أو توجيه بيطري.',chemRisk:'انخفاض الفعالية العلاجية.',separate:'اختر قاتل+قاتل أو موقف+موقف أو افصل بسقوات مستقلة بتوجيه الطبيب البيطري.',ref:'القواعد العامة لخلط المضادات الحيوية (فارما الدواجن).'};
-        }
-        return {
-          cls:'unknown',
-          title:'غير موثق — لا تعتبر الخلط آمناً',
-          conflict:'لا توجد قاعدة تعارض مسجلة لهذا الزوج تحديداً، لكن هذا لا يثبت أمان الخلط الفيزيائي أو الكيميائي.',
-          documentedCompat:'لا يوجد توافق موثق بين هذين المستحضرين تحديداً.',
-          chemRisk:'قد تختلف الذوبانية والثبات ودرجة الحموضة (pH) حسب التركيب وجودة الماء.',
-          separate:'الأكثر أماناً عدم الخلط في نفس الخزان أو السقوة حتى تتوفر نشرة موثقة أو موافقة بيطرية.',
-          ref:'نشرة كل منتج تجاري على حدة؛ غياب البيانات لا يثبت الأمان.'
+        const refsA = String(drugA.sourceRef || drugA.reference || drugA.ref || '').trim();
+        const refsB = String(drugB.sourceRef || drugB.reference || drugB.ref || '').trim();
+        const intA = String(drugA.interactions || '').trim();
+        const intB = String(drugB.interactions || '').trim();
+        const mentions = (text, other) => {
+          const candidates = [other.brandName, other.activeIngredient].filter(x => String(x || '').trim().length > 2);
+          return candidates.some(x => normText(text).includes(normText(x)));
         };
+        const compatWords = /متوافق|لا يوجد تعارض|compatible|no interaction/i;
+        const dangerWords = /ممنوع|يحظر|خطر|سم[يى]|تسمم|ترسب|يبطل|يقلل الامتصاص|لا يخلط|غير متوافق|contraindicat|toxic|precipitat|incompatib/i;
+        const cautionWords = /يفضل الفصل|بحذر|قد يؤثر|احتمال|راقب|افصل|caution|monitor|separate|may reduce/i;
+
+        if (drugA.banned || drugB.banned) return {cls:'conflict',title:'تداخل خطير / تحذير تنظيمي',conflict:'أحد المنتجين موسوم بأنه غير مسموح داخل قاعدة البيانات؛ لا تستخدمه قبل التحقق من تسجيله للدواجن المنتجة للغذاء.',documentedCompat:'لا يمكن إثبات التوافق قبل حسم حالة التسجيل.',chemRisk:'خطر تنظيمي وصحي محتمل.',separate:'أوقف الجمع ولا تستخدم المنتج الموسوم قبل التحقق من الجهة التنظيمية.',ref:'بيانات المنتج المحفوظة داخل التطبيق؛ يلزم التحقق من النشرة والجهة التنظيمية.'};
+
+        // Product-specific leaflet interaction records take priority over generic rules.
+        const productEvidence = [];
+        if (intA && mentions(intA, drugB)) productEvidence.push(intA);
+        if (intB && mentions(intB, drugA)) productEvidence.push(intB);
+        if (productEvidence.some(t => dangerWords.test(t))) return {cls:'conflict',title:'تداخل خطير',conflict:productEvidence.join(' | '),documentedCompat:'توجد إشارة تعارض في بيانات النشرة/المنتج المسجلة.',chemRisk:'راجع طبيعة التداخل المذكور في نشرة كل مستحضر.',separate:'لا تخلط المنتجين في نفس الخزان أو السقوة، وراجع الطبيب البيطري والنشرتين.',ref:[refsA,refsB].filter(Boolean).join(' | ') || 'حقل التداخلات المسجل للمنتج داخل قاعدة بيانات التطبيق؛ مرجع النشرة يحتاج استكمالاً.'};
+        if (productEvidence.some(t => cautionWords.test(t))) return {cls:'caution',title:'يحتاج حذرًا',conflict:productEvidence.join(' | '),documentedCompat:'لم يثبت التوافق؛ توجد ملاحظة تستلزم الحذر.',chemRisk:'قد يتأثر الثبات أو الامتصاص أو الفعالية وفق ظروف الاستخدام.',separate:'يفضل الفصل وعدم الخلط المباشر حتى مراجعة النشرة أو الطبيب البيطري.',ref:[refsA,refsB].filter(Boolean).join(' | ') || 'حقل التداخلات المسجل للمنتج داخل قاعدة بيانات التطبيق؛ يلزم استكمال مرجع النشرة.'};
+        if (productEvidence.length && productEvidence.every(t => compatWords.test(t)) && mentions(intA, drugB) && mentions(intB, drugA) && refsA && refsB) return {cls:'compat',title:'توافق موثق',conflict:'لم تُسجل إشارة تعارض في بيانات المنتجين لهذا الزوج.',documentedCompat:'توجد إفادة توافق متبادلة ومحددة بين المنتجين في بيانات النشرات المحفوظة.',chemRisk:'يبقى التوافق مرتبطاً بالتركيز وطريقة التحضير وجودة المياه وظروف الاستخدام المذكورة بالنشرة.',separate:'التزم حرفياً بشروط الخلط والتحضير الواردة في مرجعي المنتجين.',ref:refsA+' | '+refsB};
+
+        if (pair(['كلورامفينيكول','chloramphenicol'], ['دواجن منتجة للغذاء','food producing'])) return {cls:'conflict',title:'تداخل خطير / تحذير تنظيمي',conflict:'الكلورامفينيكول لا يستخدم في حيوانات الغذاء في كثير من الأنظمة التنظيمية بسبب مخاطر صحية على الإنسان.',documentedCompat:'لا يوجد توافق للاستخدام.',chemRisk:'خطر تنظيمي وصحي شديد.',separate:'لا تستخدم المنتج؛ تحقق من التسجيل المحلي والجهة التنظيمية.',ref:'يلزم الرجوع إلى التشريع البيطري المحلي والنشرة الرسمية.'};
+        if (pair(['تيامولين','tiamulin','فالينيمولين','valnemulin'], ['مونينسين','monensin','سالينومايسين','salinomycin','ناراسين','narasin','مادوراميسين','maduramicin','أيونوفور','ionophore'])) return {cls:'conflict',title:'تداخل خطير',conflict:'توجد تداخلات سمية معروفة بين التيامولين/الفالينيمولين وبعض مضادات الكوكسيديا من مجموعة الأيونوفورات.',documentedCompat:'غير متوافق وفق تحذيرات هذه المجموعة الدوائية.',chemRisk:'احتمال سمية شديدة عند التزامن.',separate:'يُمنع الجمع المتزامن؛ راجع نشرة المنتجين لتحديد فترة الفصل الدقيقة.',ref:'يجب مطابقة التحذير مع نشرتي المنتجين التجاريين.'};
+        if (pair(['أمبروليوم','amprolium'], ['فيتامين ب1','thiamine','vitamin b1','ثيامين'])) return {cls:'caution',title:'يحتاج حذرًا',conflict:'الأمبروليوم مضاد للثيامين؛ قد يقلل إعطاء الثيامين أثناء العلاج من فعالية علاج الكوكسيديا.',documentedCompat:'لا يُنصح بالتزامن أثناء فترة العلاج.',chemRisk:'تضاد وظيفي محتمل.',separate:'افصل إعطاء فيتامين ب1 عن فترة علاج الأمبروليوم وفق النشرة والطبيب البيطري.',ref:'يلزم الرجوع إلى نشرات Amprolium وThiamine.'};
+        if (pair(['أموكسيسيلين','amoxicillin','أمبيسيلين','ampicillin'], ['أمبروليوم','amprolium'])) return {cls:'caution',title:'يحتاج حذرًا',conflict:'قد تؤثر ظروف ماء الشرب ودرجة الحموضة في ثبات أو توافر بعض التركيبات؛ لا تتوفر هنا نشرة تثبت توافق هذين المنتجين تحديداً.',documentedCompat:'التوافق بين المنتجين التجاريين غير مثبت.',chemRisk:'احتمال تأثر الثبات أو الامتصاص حسب التركيبة والماء.',separate:'لا تخلط مباشرة؛ استخدم سقوات منفصلة بعد مراجعة النشرتين.',ref:'يلزم مرجع النشرة التجارية لكل منتج.'};
+        if (pair(['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','تتراسيكلين','tetracycline','إنروفلوكساسين','enrofloxacin','ديفلوكساسين','difloxacin','فلوميكوين','flumequine','سيبروفلوكساسين','ciprofloxacin'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals','إلكتروليت','electrolyte'])) return {cls:'caution',title:'يحتاج حذرًا',conflict:'قد ترتبط بعض التتراسيكلينات والفلوروكوينولونات بالمعادن متعددة التكافؤ، مما يقلل الامتصاص.',documentedCompat:'لا يُفترض التوافق في ماء الشرب دون الرجوع إلى النشرة.',chemRisk:'احتمال تكوين معقدات تقلل التوافر الحيوي.',separate:'افصل عن المعادن/الإلكتروليتات حسب نشرة المستحضر.',ref:'يلزم مطابقة نوع المادة الفعالة وتركيبة المنتج مع النشرة.'};
+        if (pair(['سلفا','sulfa','سلفاديميدين','sulfadimidine','سلفاكينوكسالين','sulfaquinoxaline','سلفاميثوكسازول','sulfamethoxazole'], ['حمض','أحماض','acid','organic acid','هيكسامين','hexamine','paba'])) return {cls:'conflict',title:'تداخل خطير',conflict:'قد تزيد المحمضات خطر ترسب بعض مستحضرات السلفا، كما قد يعاكس PABA تأثيرها.',documentedCompat:'لا يُنصح بالجمع في نفس السقوة دون توثيق صريح.',chemRisk:'احتمال ترسب أو انخفاض الفعالية ومخاطر كلوية.',separate:'تجنب الخلط المباشر وراجع النشرة والطبيب البيطري.',ref:'يلزم التحقق من نشرة مستحضر السلفا والمادة المضافة.'};
+        if (pair(['حمض عضوي','أحماض عضوية','organic acid','organic acids','مضاد سموم','antitoxin','غسيل كلوي','renal wash','مدر بول','ليكتين','lectin'], ['لقاح حي','live vaccine','لقاحات حية','تحصين'])) return {cls:'caution',title:'يحتاج حذرًا',conflict:'قد تؤثر بعض المحمضات أو مطهرات المياه أو المنتجات المضافة على حيوية اللقاح الحي عند استخدامها في ماء التحصين.',documentedCompat:'لا يوجد توثيق لتوافق المنتجين المحددين.',chemRisk:'احتمال انخفاض حيوية اللقاح أو كفاءة التحصين.',separate:'لا تضف هذه المنتجات إلى ماء اللقاح؛ اتبع تعليمات الشركة المنتجة للقاح.',ref:'تعليمات اللقاح ونشرة المنتج المضاف.'};
+
+        return {cls:'unknown',title:'معلومات غير كافية',conflict:'لم نعثر على تعارض محدد مسجل لهذا الزوج في البيانات المتاحة. هذا لا يثبت عدم وجود تداخل.',documentedCompat:'لا يوجد مرجع موثوق متاح داخل سجلات المنتجين يثبت توافقهما معاً.',chemRisk:'لا يمكن تقييم الثبات والذوبانية وتأثير pH والترسب دون بيانات التركيبة والنشرة.',separate:'لا تخلطهما في نفس الخزان أو السقوة قبل مراجعة نشرتي المنتجين أو الحصول على موافقة الطبيب البيطري.',ref:'البيانات الناقصة: نشرة موثوقة لكل منتج، وبيانات التوافق/التداخل الخاصة بالزوج، وشروط الخلط والتركيز وجودة المياه.'};
       }
 
       function resetVdbForm() {
@@ -8474,6 +8463,60 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         if (prevWrap) prevWrap.style.display = 'none';
         const st = document.getElementById('vdb-analyze-status');
         if (st) st.textContent = '';
+      }
+
+      function getMixInventoryProduct(item) {
+        const db = ensureVetDrugsDb();
+        const name = String(item && item.name || '').trim().toLowerCase();
+        return db.find(p => { const brand = String(p.brandName || '').trim().toLowerCase(); return brand && name && (brand === name || brand.includes(name) || name.includes(brand)); }) || {};
+      }
+      function renderMixInventoryPickers() {
+        ['a','b'].forEach(function (suffix) {
+          const input = document.getElementById('vdb-cmp-' + suffix);
+          if (!input) return;
+          const selectedId = input.dataset.selectedId || '';
+          const item = (state.medicineInventory || []).find(x => String(x.id) === String(selectedId));
+          if (item) showMixInventorySelection(suffix, item);
+        });
+      }
+      function showMixInventorySelection(suffix, item) {
+        const input = document.getElementById('vdb-cmp-' + suffix);
+        const info = document.getElementById('vdb-cmp-' + suffix + '-info');
+        if (!input || !info) return;
+        const product = getMixInventoryProduct(item);
+        input.dataset.selectedId = item.id;
+        input.value = item.name;
+        info.classList.add('show');
+        info.innerHTML = '<strong>الاسم التجاري:</strong> ' + escAttr(item.name) + ' · <strong>المادة الفعالة:</strong> ' + escAttr(product.activeIngredient || 'غير مسجلة بالنشرة') + '<br><strong>التركيز:</strong> ' + escAttr(product.concentration || item.strength || 'غير مسجل') + ' · <strong>الرصيد المتاح:</strong> ' + escAttr(fmtDec(getInventoryBalance(item.id),1) + ' ' + (item.unit || 'جم'));
+        const list = document.getElementById('vdb-cmp-' + suffix + '-list');
+        if (list) list.hidden = true;
+        input.setAttribute('aria-expanded','false');
+      }
+      function setupMixInventoryPickers() {
+        ['a','b'].forEach(function (suffix) {
+          const input = document.getElementById('vdb-cmp-' + suffix);
+          const list = document.getElementById('vdb-cmp-' + suffix + '-list');
+          if (!input || !list || input.dataset.mixBound) return;
+          input.dataset.mixBound = '1';
+          const draw = function () {
+            const q = String(input.value || '').trim().toLowerCase();
+            const items = Array.isArray(state.medicineInventory) ? state.medicineInventory : [];
+            const matches = items.filter(it => !q || String(it.name || '').toLowerCase().includes(q) || String((getMixInventoryProduct(it).activeIngredient) || '').toLowerCase().includes(q));
+            list.innerHTML = matches.length ? matches.map(it => {
+              const product = getMixInventoryProduct(it);
+              return '<button type="button" class="mix-picker-option" data-med-id="' + escAttr(it.id) + '">' + escAttr(it.name) + '<small>المادة الفعالة: ' + escAttr(product.activeIngredient || 'غير مسجلة') + ' · التركيز: ' + escAttr(product.concentration || it.strength || 'غير مسجل') + ' · الرصيد: ' + escAttr(fmtDec(getInventoryBalance(it.id),1) + ' ' + (it.unit || 'جم')) + '</small></button>';
+            }).join('') : '<div style="padding:10px;color:#64748b;">لا توجد أصناف مطابقة في مخزن الأدوية.</div>';
+            list.hidden = false; input.setAttribute('aria-expanded','true');
+          };
+          input.addEventListener('focus', draw);
+          input.addEventListener('input', function () { input.dataset.selectedId = ''; const info = document.getElementById('vdb-cmp-' + suffix + '-info'); if (info) info.classList.remove('show'); draw(); });
+          list.addEventListener('click', function (ev) {
+            const btn = ev.target.closest('[data-med-id]'); if (!btn) return;
+            const item = (state.medicineInventory || []).find(x => String(x.id) === String(btn.dataset.medId));
+            if (item) showMixInventorySelection(suffix, item);
+          });
+          document.addEventListener('click', function (ev) { if (!input.contains(ev.target) && !list.contains(ev.target)) { list.hidden = true; input.setAttribute('aria-expanded','false'); } });
+        });
       }
 
       function renderVdbList() {
@@ -8560,20 +8603,9 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           }
         }
 
-        // Populate Mixing Checker selects
-        const selA = document.getElementById('vdb-cmp-a');
-        const selB = document.getElementById('vdb-cmp-b');
-        if (selA && selB) {
-          const prevA = selA.value, prevB = selB.value;
-          const opts = db.map(function (p) {
-            return `<option value="${escAttr(p.id)}">${escAttr(p.brandName)} (${escAttr(p.activeIngredient || '')})</option>`;
-          }).join('');
-          selA.innerHTML = opts;
-          selB.innerHTML = opts;
-          if (prevA && db.some(function (x) { return x.id === prevA; })) selA.value = prevA;
-          if (prevB && db.some(function (x) { return x.id === prevB; })) selB.value = prevB;
-          else if (db.length > 1) selB.selectedIndex = 1;
-        }
+        // Refresh searchable pickers from the live medicine inventory.
+        setupMixInventoryPickers();
+        renderMixInventoryPickers();
       }
 
       // Hook renderVdbList into renderMedsTab safely
@@ -8695,40 +8727,50 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 
       const btnVdbCheckMix = document.getElementById('btn-vdb-check-mix');
       if (btnVdbCheckMix) btnVdbCheckMix.addEventListener('click', function () {
-        const db = ensureVetDrugsDb();
-        const idA = document.getElementById('vdb-cmp-a').value;
-        const idB = document.getElementById('vdb-cmp-b').value;
+        const idA = document.getElementById('vdb-cmp-a').dataset.selectedId || '';
+        const idB = document.getElementById('vdb-cmp-b').dataset.selectedId || '';
         const out = document.getElementById('vdb-mix-result');
-        const dA = db.find(function (x) { return x.id === idA; });
-        const dB = db.find(function (x) { return x.id === idB; });
-        if (!dA || !dB) return;
-        if (dA.id === dB.id) {
-          out.innerHTML = '<div class="vdb-mix-verdict unknown">اختر منتجين مختلفين لتقييم إمكانية الخلط والمقارنة.</div>';
-          return;
-        }
+        const inventory = Array.isArray(state.medicineInventory) ? state.medicineInventory : [];
+        const itemA = inventory.find(x => String(x.id) === String(idA));
+        const itemB = inventory.find(x => String(x.id) === String(idB));
+        if (!itemA || !itemB) { out.innerHTML = '<div class="vdb-mix-verdict unknown">اختر دواءين من مخزن الأدوية أولاً.</div>'; return; }
+        if (String(itemA.id) === String(itemB.id)) { out.innerHTML = '<div class="vdb-mix-verdict unknown">اختر صنفين مختلفين لإجراء المقارنة.</div>'; return; }
+        const db = ensureVetDrugsDb();
+        const findProduct = item => db.find(p => {
+          const x = String(item.name || '').trim().toLowerCase();
+          const y = String(p.brandName || '').trim().toLowerCase();
+          return x && y && (x === y || x.includes(y) || y.includes(x));
+        }) || {};
+        const pA = findProduct(itemA), pB = findProduct(itemB);
+        const dA = Object.assign({}, pA, {brandName:itemA.name, activeIngredient:pA.activeIngredient || '', concentration:pA.concentration || itemA.strength || '', interactions:pA.interactions || '', sourceRef:pA.sourceRef || pA.reference || pA.ref || ''});
+        const dB = Object.assign({}, pB, {brandName:itemB.name, activeIngredient:pB.activeIngredient || '', concentration:pB.concentration || itemB.strength || '', interactions:pB.interactions || '', sourceRef:pB.sourceRef || pB.reference || pB.ref || ''});
         const res = evaluateDrugMix(dA, dB);
+        const balanceText = item => {
+          const unit = item.unit || 'جم';
+          const bal = getInventoryBalance(item.id);
+          return fmtDec(bal, 1) + ' ' + unit;
+        };
         const cmpRows = [
-          ['المادة الفعالة', dA.activeIngredient || '—', dB.activeIngredient || '—'],
-          ['التركيز', dA.concentration || '—', dB.concentration || '—'],
-          ['الجرعة / المدة', (dA.labelDose || '—') + ' / ' + (dA.duration || '—'), (dB.labelDose || '—') + ' / ' + (dB.duration || '—')],
-          ['فترة السحب', dA.withdrawal || '—', dB.withdrawal || '—'],
-          ['التداخلات المسجلة', dA.interactions || '—', dB.interactions || '—']
+          ['الاسم التجاري', itemA.name, itemB.name],
+          ['المادة الفعالة', dA.activeIngredient || 'غير مسجلة', dB.activeIngredient || 'غير مسجلة'],
+          ['التركيز', dA.concentration || 'غير مسجل', dB.concentration || 'غير مسجل'],
+          ['الرصيد المتاح بالمخزن', balanceText(itemA), balanceText(itemB)],
+          ['التداخلات المسجلة بالنشرة', dA.interactions || 'غير مسجلة', dB.interactions || 'غير مسجلة'],
+          ['مرجع النشرة', dA.sourceRef || 'غير مسجل', dB.sourceRef || 'غير مسجل']
         ];
+        const statusLabel = res.cls === 'conflict' ? 'تداخل خطير' : res.cls === 'caution' ? 'يحتاج حذرًا' : res.cls === 'compat' ? 'توافق موثق' : 'معلومات غير كافية';
         out.innerHTML = `
           <div class="vdb-mix-verdict ${res.cls}">
-            <div style="font-weight:800;font-size:0.9rem;margin-bottom:6px;">${escAttr(res.title)}</div>
-            <div><strong>1. هل يوجد تعارض معروف؟</strong> ${escAttr(res.conflict)}</div>
-            <div><strong>2. هل يوجد توافق موثق؟</strong> ${escAttr(res.documentedCompat)}</div>
-            <div><strong>3. احتمالات التداخل الكيميائي:</strong> ${escAttr(res.chemRisk)}</div>
-            <div><strong>4. هل يلزم الفصل بين المنتجات؟</strong> ${escAttr(res.separate)}</div>
-            <div><strong>5. المرجع العلمي / النشرة:</strong> ${escAttr(res.ref)}</div>
+            <div style="font-weight:800;font-size:0.95rem;margin-bottom:7px;">${escAttr(statusLabel)}</div>
+            <div><strong>نتيجة الفحص:</strong> ${escAttr(res.title)}</div>
+            <div style="margin-top:5px;"><strong>التعارض / الملاحظة:</strong> ${escAttr(res.conflict)}</div>
+            <div style="margin-top:5px;"><strong>التوافق الموثق:</strong> ${escAttr(res.documentedCompat)}</div>
+            <div style="margin-top:5px;"><strong>احتمالات التداخل الكيميائي:</strong> ${escAttr(res.chemRisk)}</div>
+            <div style="margin-top:5px;"><strong>التوصية:</strong> ${escAttr(res.separate)}</div>
+            <div style="margin-top:5px;"><strong>المرجع / البيانات الناقصة:</strong> ${escAttr(res.ref)}</div>
           </div>
-          <div style="overflow-x:auto;margin-top:8px;">
-            <table class="hr-cmp-table">
-              <thead><tr><th>البند</th><th>${escAttr(dA.brandName)}</th><th>${escAttr(dB.brandName)}</th></tr></thead>
-              <tbody>${cmpRows.map(function (r) { return `<tr><td style="font-weight:700;">${escAttr(r[0])}</td><td>${escAttr(r[1])}</td><td>${escAttr(r[2])}</td></tr>`; }).join('')}</tbody>
-            </table>
-          </div>`;
+          <div style="overflow-x:auto;margin-top:8px;"><table class="hr-cmp-table"><thead><tr><th>البيان</th><th>${escAttr(itemA.name)}</th><th>${escAttr(itemB.name)}</th></tr></thead><tbody>${cmpRows.map(r => `<tr><td style="font-weight:700;">${escAttr(r[0])}</td><td>${escAttr(r[1])}</td><td>${escAttr(r[2])}</td></tr>`).join('')}</tbody></table></div>
+          <div class="dash-note" style="margin-top:8px;"><strong>مهم: عدم وجود تداخل مسجل لا يعني بالضرورة ثبوت أمان الخلط، ولا يصدر التطبيق حكمًا بالتوافق دون مرجع موثوق</strong></div>`;
       });
 
       // -------------------- Manual Vaccination Schedule & Alerts --------------------
@@ -14246,32 +14288,12 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
     });
   }
 
-  function hydrateMixSelectsFallback() {
-    ['vdb-cmp-a', 'vdb-cmp-b'].forEach((id, idx) => {
-      const sel = document.getElementById(id);
-      if (!sel || sel.options.length > 0 && !sel.querySelector('option[value=""]')) return;
-      // Add KB group if user has no saved commercial products yet
-      const hasKB = Array.from(sel.options).some(o => o.value.startsWith('kb:'));
-      if (!hasKB) {
-        const grp = document.createElement('optgroup');
-        grp.label = 'المواد الفعالة المرجعية (الـ 59 محاضرة)';
-        window.PHARMA_KB.actives.forEach(a => {
-          const opt = document.createElement('option');
-          opt.value = 'kb:' + a.id;
-          opt.textContent = a.ar + ' (' + a.en + ')' + (a.banned ? ' — محظور' : '');
-          grp.appendChild(opt);
-        });
-        sel.appendChild(grp);
-      }
-    });
-  }
 
   let currentGrp = 'all';
   document.addEventListener('DOMContentLoaded', function () {
     renderPharmaKb('all', '');
     renderSupport();
     hydrateDoseRef();
-    hydrateMixSelectsFallback();
 
     const search = document.getElementById('pharma-search');
     if (search) search.addEventListener('input', () => renderPharmaKb(currentGrp, search.value));
@@ -14286,44 +14308,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       });
     });
 
-    // Enable instant mixing check on KB entries even before user adds commercial products
-    const checkBtn = document.getElementById('btn-vdb-check-mix');
-    if (checkBtn) {
-      checkBtn.addEventListener('click', function (ev) {
-        const selA = document.getElementById('vdb-cmp-a');
-        const selB = document.getElementById('vdb-cmp-b');
-        if (!selA || !selB) return;
-        const va = selA.value || '', vb = selB.value || '';
-        if (!va.startsWith('kb:') && !vb.startsWith('kb:')) return;
-        const resolve = v => {
-          if (v.startsWith('kb:')) {
-            const x = window.PHARMA_KB.actives.find(i => 'kb:' + i.id === v);
-            return x ? { brandName: x.ar, activeIngredient: x.ar + ' ' + x.en, banned: !!x.banned } : null;
-          }
-          const db = (typeof state !== 'undefined' && Array.isArray(state.vetDrugsDb)) ? state.vetDrugsDb : [];
-          return db.find(d => String(d.id) === String(v)) || null;
-        };
-        const dA = resolve(va), dB = resolve(vb);
-        if (!dA || !dB || typeof evaluateDrugMix !== 'function') return;
-        ev.stopImmediatePropagation();
-        const r = evaluateDrugMix(dA, dB);
-        const colors = {
-          conflict: 'background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;',
-          caution:  'background:#fffbeb;border:1px solid #fcd34d;color:#92400e;',
-          compat:   'background:#f0fdf4;border:1px solid #86efac;color:#166534;',
-          unknown:  'background:#f8fafc;border:1px solid #cbd5e1;color:#334155;'
-        };
-        const box = document.getElementById('vdb-mix-result');
-        if (box) {
-          box.innerHTML = '<div style="margin-top:10px;padding:11px 12px;border-radius:10px;line-height:1.6;' + (colors[r.cls] || colors.unknown) + '">' +
-            '<div style="font-weight:800;font-size:.95rem;margin-bottom:4px;">' + r.title + '</div>' +
-            '<div style="font-size:.83rem;"><b>التقييم:</b> ' + r.conflict + '</div>' +
-            '<div style="font-size:.83rem;margin-top:3px;"><b>التوصية:</b> ' + r.separate + '</div>' +
-            '<div style="font-size:.76rem;opacity:.85;margin-top:5px;">' + r.ref + '</div>' +
-          '</div>';
-        }
-      }, true);
-    }
+
   });
 })();
 </script>
