@@ -2152,6 +2152,19 @@
     #page-meds .meds-back { border:0; background:#eaf4ed; color:#166534; padding:10px 13px; border-radius:10px; font-weight:800; font-size:.84rem; margin:4px 0 12px; cursor:pointer; }
     #page-meds .meds-subpage[hidden], #page-meds .meds-home[hidden] { display:none !important; }
 
+
+/* Simplified health page */
+.health-home{background:linear-gradient(145deg,#f0f8f4,#f8fbfa);border:1px solid #dcebe2;border-radius:18px;padding:15px;margin:10px 0 12px;color:#173b2b}
+.health-home-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.health-home-head h2{margin:3px 0;font-size:1.22rem;font-weight:900}.health-home-head p{margin:0;color:#64756b;font-size:.78rem}
+.health-kicker{font-size:.68rem;color:#438363;font-weight:800}.health-home-icon{width:44px;height:44px;border-radius:14px;background:#dcefe4;color:#24764d;display:grid;place-items:center;font-size:1.65rem;font-weight:900}
+.health-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.health-stat{background:#fff;border:1px solid #e2eee7;border-radius:12px;padding:9px 5px;text-align:center}.health-stat strong{display:block;font-size:1.25rem;color:#17613e}.health-stat span{display:block;font-size:.67rem;color:#64756b;margin-top:2px}
+.health-shortcuts{display:grid;gap:8px}.health-shortcut{width:100%;display:flex;align-items:center;gap:10px;text-align:right;background:#fff;border:1px solid #e1ebe5;border-radius:13px;padding:11px;color:#1e3b2c;cursor:pointer}.health-shortcut-icon{width:36px;height:36px;border-radius:10px;background:#e8f4ec;color:#26764e;display:grid;place-items:center;font-size:1.3rem;flex:0 0 auto}.health-shortcut-icon.vaccine{background:#edf2fb;color:#4268a5}.health-shortcut span:nth-child(2){display:grid;gap:2px;flex:1}.health-shortcut b{font-size:.84rem}.health-shortcut small{font-size:.7rem;color:#718078}.health-shortcut i{font-style:normal;color:#718078;font-size:1.2rem}
+.health-section-bar{display:flex;gap:7px;margin:10px 0 12px}.health-section-bar .htab-btn{flex:1;min-height:39px;font-weight:800}
+.health-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.health-list-head .card-title{margin:0;flex:1}.health-list-head .btn{white-space:nowrap}
+#hr-form-details>summary{padding:3px 0}#hr-form-details[open]>summary{padding-bottom:8px;border-bottom:1px solid #e7eee9}
+@media(max-width:390px){.health-home{padding:12px}.health-stat{padding:8px 3px}.health-stat span{font-size:.61rem}.health-list-head{align-items:flex-start;flex-direction:column}.health-list-head .btn{width:100%}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -2179,10 +2192,26 @@ async function pull(){const{data,error}=await q();if(error){status('بدون ا�
  ready=true;if(!c)return;
  const t=c.updated_at,seen=S.getItem('nf_sync');
  if(!seen||Date.parse(t)!==Date.parse(seen)){put(K,c.data.state);put('nf_sync',t);location.reload()}else status(admin?'محفوظ بالسحابة ✅':'مشاهدة فقط')}
-const NAV='.nav-btn,.dash-quick-btn,.sa-pill,[data-tab],#nf button,#btn-prev-day,#btn-next-day,.vax-tab-btn,.rep-btn,[data-arc-view],[data-dmf]';
-function lock(){const s=document.createElement('style');s.textContent='main input,main select,main textarea{pointer-events:none;opacity:.85}';document.head.append(s);
+const NAV=[
+  '.nav-btn','.dash-quick-btn','.sa-pill','[data-tab]','#nf button',
+  '#btn-prev-day','#btn-next-day','.vax-tab-btn','.rep-btn','[data-rep]',
+  '[data-arc-view]','[data-dmf]',
+  '[data-med-open]','[data-med-back]','[data-disease-filter]','#poultry-disease-search',
+  '.pharma-filter-btn','#pharma-search','.htab-btn','#hr-search','#hr-filter-house',
+  '#btn-vdb-check-mix','#vdb-cmp-a','#vdb-cmp-b',
+  '#btn-rep-pdf','#btn-rep-excel','#btn-rep-wa',
+  '#btn-eoc-dl','#btn-eoc-share',
+  '[data-sync-dl]','[data-sync-share]','[data-html-share]',
+  '#btn-download-daily-img','#btn-share-daily','#btn-copy-daily-text','#btn-print-daily',
+  '.wk-share-btn','.wk-dl-btn',
+  '#btn-hr-dl-case','#btn-hr-share-case','#btn-hr-close-cmp','#btn-hr-img-close',
+  '#btn-export-backup',
+  'summary'
+].join(',');
+const SAFE_FIELDS='#pharma-search,#poultry-disease-search,#vdb-cmp-a,#vdb-cmp-b,#hr-search,#hr-filter-house,#nf input';
+function lock(){const s=document.createElement('style');s.textContent='main input,main select,main textarea{pointer-events:none;opacity:.85} #pharma-search,#poultry-disease-search,#vdb-cmp-a,#vdb-cmp-b,#hr-search,#hr-filter-house{pointer-events:auto!important;opacity:1!important}';document.head.append(s);
  for(const ev of['click','submit'])document.addEventListener(ev,e=>{const b=e.target.closest('button,input,label,select,textarea,form');if(b&&!b.closest(NAV)){e.preventDefault();e.stopImmediatePropagation()}},true);
- document.addEventListener('focusin',e=>{if(e.target.matches('main input,main textarea,main select'))e.target.blur()})}
+ document.addEventListener('focusin',e=>{if(e.target.matches('main input,main textarea,main select')&&!e.target.matches(SAFE_FIELDS))e.target.blur()})}
 addEventListener('DOMContentLoaded',async()=>{
  const o=document.createElement('div');o.id='nf';o.style.cssText='position:fixed;inset:0;z-index:999;background:#f4f7f3;padding:60px 20px;text-align:center';
  o.innerHTML='<h2>يومية تسمين</h2><input id="nfe" type="email" placeholder="الإيميل"><input id="nfp" type="password" placeholder="كلمة السر"><button type="button">دخول</button><p id="nfm">جاري التحميل...</p>';
@@ -3144,22 +3173,27 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           <button type="button" class="btn btn-primary btn-sm" data-sync-share="meds">إرسال</button>
         </div>
       </div>
-      <div class="sync-auto-card" id="sync-auto-meds" style="display:none;"></div>
 
       <div class="meds-home" id="meds-home">
         <div class="meds-home-heading"><h2>إدارة الأدوية</h2><p>اختر القسم الذي تريد فتحه</p></div>
         <button type="button" class="meds-main-item" data-med-open="meds-stock"><span class="meds-main-icon">▤</span><span class="meds-main-copy"><strong>الأدوية المنصرفة والرصيد</strong><small>الصرف التراكمي، الوارد، والمتبقي من كل صنف</small></span><span class="meds-chevron">‹</span></button>
         <button type="button" class="meds-main-item" data-med-open="meds-dose"><span class="meds-main-icon">⚖</span><span class="meds-main-copy"><strong>حاسبة الجرعات</strong><small>حساب الجرعة حسب الوزن الحي أو كمية المياه</small></span><span class="meds-chevron">‹</span></button>
         <button type="button" class="meds-main-item" data-med-open="meds-mix"><span class="meds-main-icon">⇄</span><span class="meds-main-copy"><strong>التداخلات وخلط الأدوية</strong><small>مراجعة التوافق والتحذيرات قبل الخلط</small></span><span class="meds-chevron">‹</span></button>
-        <button type="button" class="meds-main-item" data-med-open="meds-library"><span class="meds-main-icon">▣</span><span class="meds-main-copy"><strong>قاعدة الأدوية ودليل الأمراض</strong><small>إضافة نشرات المنتجات والرجوع للمعلومات المرضية</small></span><span class="meds-chevron">‹</span></button>
+        <button type="button" class="meds-main-item" data-med-open="meds-library"><span class="meds-main-icon">▣</span><span class="meds-main-copy"><strong>قاعدة المنتجات ودليل الأمراض</strong><small>إضافة نشرات المنتجات التجارية والرجوع للمعلومات المرضية</small></span><span class="meds-chevron">‹</span></button>
+        <button type="button" class="meds-main-item" data-med-open="meds-pharma"><span class="meds-main-icon">✦</span><span class="meds-main-copy"><strong>مرجع المواد الفعالة والأدوية الداعمة</strong><small>9 مجموعات دوائية، قواعد السقوة، التسجيل بمصر، والداعمة الـ 5</small></span><span class="meds-chevron">‹</span></button>
       </div>
       <div class="meds-subpage" id="meds-stock" hidden><button type="button" class="meds-back" data-med-back>← القائمة الرئيسية للأدوية</button>
+      <details style="margin-bottom:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:.88rem;color:#334155;">آخر حركات الأدوية المزامَنة تلقائياً من اليومية</summary>
+        <div class="sync-auto-card" id="sync-auto-meds" style="display:none;margin-top:8px;"></div>
+      </details>
       <div class="card" id="medicine-inventory-card">
         <h2 class="card-title">مخزن الأدوية — الأصناف والرصيد</h2>
-        <p style="font-size:.82rem;color:#64748b;line-height:1.6;margin:0 0 12px;">أضف كل صنف مرة واحدة برصيده الافتتاحي. عند تسجيل الصرف في اليومية واختيار الصنف من القائمة، يُخصم تلقائياً من رصيده. الكميات هنا بالجرام/الكيلوجرام فقط؛ لا تخلط وحدات مختلفة للصنف نفسه.</p>
+        <p style="font-size:.82rem;color:#64748b;line-height:1.6;margin:0 0 12px;">أضف كل صنف مرة واحدة برصيده الافتتاحي ووحدته (<strong>جم</strong> للبودرة أو <strong>مل</strong> للسوائل). عند تسجيل الصرف في اليومية واختيار الصنف يُخصم تلقائياً من رصيده؛ لا تخلط وحدات مختلفة للصنف نفسه.</p>
         <div class="grid-2">
-          <div class="field"><label for="inv-med-name">اسم الدواء التجاري</label><input id="inv-med-name" type="text" placeholder="مثال: أموكسيسيلين  veterinary" /></div>
-          <div class="field"><label for="inv-med-strength">التركيز / وصف العبوة (اختياري)</label><input id="inv-med-strength" type="text" placeholder="مثال: 500 جم / 1 كجم" /></div>
+          <div class="field"><label for="inv-med-name">اسم الدواء التجاري</label><input id="inv-med-name" type="text" placeholder="مثال: أموكسيسيلين 50%" /></div>
+          <div class="field"><label for="inv-med-strength">التركيز / وصف العبوة (اختياري)</label><input id="inv-med-strength" type="text" placeholder="مثال: 500 جم أو 1 لتر" /></div>
+          <div class="field"><label for="inv-med-unit">وحدة القياس</label><select id="inv-med-unit"><option value="جم">جرام (بودرة / صلب)</option><option value="مل">مل (سائل / شرب / حقن)</option></select></div>
           <div class="field"><label for="inv-med-opening">الرصيد الافتتاحي (جرام)</label><input id="inv-med-opening" type="number" min="0" step="any" inputmode="decimal" placeholder="0" /></div>
           <div class="field"><label for="inv-med-alert">حد تنبيه الرصيد (جرام، اختياري)</label><input id="inv-med-alert" type="number" min="0" step="any" inputmode="decimal" placeholder="بدون تنبيه" /></div>
         </div>
@@ -3382,6 +3416,35 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 
         <div id="dose-validation-box" style="display:none;margin-top:9px;padding:8px 10px;border-radius:9px;font-size:0.79rem;line-height:1.5;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;"></div>
         <div id="dose-steps-box" style="margin-top:9px;padding:9px 11px;border-radius:9px;font-size:0.79rem;line-height:1.65;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b;"></div>
+        <details style="margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+          <summary style="cursor:pointer;font-weight:700;font-size:.9rem;color:#0f5c3d;">حاسبات مساعدة إضافية: الوقاية العلفية، حقن الكتاكيت، وتحويل السبيرامايسين</summary>
+          <div style="margin-top:10px;display:grid;gap:12px;">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px;">
+              <div style="font-weight:700;font-size:.86rem;color:#1e293b;margin-bottom:6px;">1) الوقاية العلفية (جرام مستحضر / طن علف)</div>
+              <div class="grid-2">
+                <div class="field"><label for="fp-dose">الجرعة (مجم/كجم وزن)</label><input id="fp-dose" type="number" step="any" inputmode="decimal" placeholder="مثال: 20"></div>
+                <div class="field"><label for="fp-conc">تركيز المستحضر (%)</label><input id="fp-conc" type="number" step="any" inputmode="decimal" placeholder="مثال: 10"></div>
+              </div>
+              <div id="fp-out" style="margin-top:6px;font-size:.84rem;font-weight:700;color:#0f5c3d;">—</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px;">
+              <div style="font-weight:700;font-size:.86rem;color:#1e293b;margin-bottom:6px;">2) حقن الكتاكيت عمر يوم / الحقن المباشر</div>
+              <div class="grid-2">
+                <div class="field"><label for="inj-birds">عدد الطيور / الكتاكيت</label><input id="inj-birds" type="number" step="any" inputmode="decimal" placeholder="مثال: 7000"></div>
+                <div class="field"><label for="inj-mg">جرعة الطائر (مجم)</label><input id="inj-mg" type="number" step="any" inputmode="decimal" placeholder="مثال: 0.2"></div>
+                <div class="field"><label for="inj-conc">تركيز المحلول (مجم/مل)</label><input id="inj-conc" type="number" step="any" inputmode="decimal" placeholder="مثال: 50"></div>
+              </div>
+              <div id="inj-out" style="margin-top:6px;font-size:.84rem;font-weight:700;color:#0f5c3d;">—</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px;">
+              <div style="font-weight:700;font-size:.86rem;color:#1e293b;margin-bottom:6px;">3) تحويل وحدات السبيرامايسين الدولية (1 مجم أديبات = 3,000 وحدة دولية)</div>
+              <div class="grid-2">
+                <div class="field"><label for="sp-iu">الوحدات الدولية (IU)</label><input id="sp-iu" type="number" step="any" inputmode="decimal" placeholder="مثال: 150000"></div>
+                <div class="field"><label for="sp-mg">المقابل بالمليجرام (أديبات)</label><input id="sp-mg" type="text" readonly placeholder="—"></div>
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="dose-alert">
           تنبيه سلامة: الحاسبة أداة حساب فقط وليست وصفة علاجية. أدخل الجرعة وطريقة الإعطاء والتركيز وفترة السحب من نشرة المنتج المسجل للدجاج اللاحم. لا تستخدم جرعة مادة فعالة عامة بدل جرعة المستحضر، ولا تفترض أن الجرعة اليومية تُكرر في كل سقوة. لا تخلط منتجين دون توافق موثق.
         </div>
@@ -3487,7 +3550,31 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       </div>
 
       </div>
-</section>
+      <div class="meds-subpage" id="meds-pharma" hidden>
+        <button type="button" class="meds-back" data-med-back>← القائمة الرئيسية للأدوية</button>
+        <div class="card">
+          <h2 class="card-title">مرجع المواد الفعالة (ملخص الـ 59 محاضرة)</h2>
+          <p style="font-size:.82rem;color:#475569;line-height:1.6;margin:0 0 10px;">مرجع استرشادي علمي مبني على محاضرات فارما الدواجن (أ.د. محمد حافظ) — لا يغني أبداً عن مراجعة نشرة العبوة التجارية واستشارة الطبيب البيطري.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="pharma-filters">
+            <button type="button" class="btn btn-primary btn-sm pharma-filter-btn" data-pharma-grp="all">الكل</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="جدار الخلية">بنسلين/سيفالو</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="فلوروكوينولون">فلوروكوينولون</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="ماكروليد">ماكروليد</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="تتراسيكلين">تتراسيكلين/أمفينيكول</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="معوي/ببتيد">معوي/ببتيد</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="أمينوجليكوزيد">لينكو/أمينوجليكوزيد</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="بليوروميوتيلين/سلفا">تيامولين/سلفا</button>
+            <button type="button" class="btn btn-outline btn-sm pharma-filter-btn" data-pharma-grp="كوكسيديا">كوكسيديا وطفيليات</button>
+          </div>
+          <input id="pharma-search" type="search" placeholder="ابحث باسم المادة الفعالة (عربي أو إنجليزي)..." style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;font:inherit;" />
+          <div id="pharma-kb-list" style="display:grid;gap:8px;"></div>
+        </div>
+        <div class="card" style="margin-top:12px;">
+          <h2 class="card-title">الأدوية الداعمة والمساندة (5 فئات رئيسية)</h2>
+          <div id="pharma-support-list" style="display:grid;gap:8px;"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== PAGE: HEALTH RECORD ==================== -->
     <section id="page-health" class="page">
@@ -3499,199 +3586,235 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         </div>
       </div>
       <div class="sync-auto-card" id="sync-auto-health" style="display:none;"></div>
-      <div class="card">
-        <h2 class="card-title">إضافة / تعديل حالة مرضية <span class="badge" id="hr-form-badge">حالة جديدة</span></h2>
-        <input type="hidden" id="hr-edit-id" value="" />
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="hr-disease">المرض / اسم الحالة</label>
-            <input type="text" id="hr-disease" placeholder="مثال: إجهاد تنفسي / كوكسيديا" />
-          </div>
-          <div class="field">
-            <label for="hr-date">تاريخ ظهور الأعراض</label>
-            <input type="date" id="hr-date" />
-          </div>
+
+
+      <div class="health-home" id="health-home">
+        <div class="health-home-head">
+          <div><div class="health-kicker">متابعة القطيع</div><h2>السجل الصحي</h2><p>الحالات المرضية والتحصينات في مكان واحد</p></div>
+          <span class="health-home-icon" aria-hidden="true">✚</span>
         </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="hr-age">العمر (يوم)</label>
-            <input type="number" id="hr-age" inputmode="numeric" min="0" step="1" placeholder="مثال: 18" />
-          </div>
-          <div class="field">
-            <label for="hr-house">العنبر</label>
-            <select id="hr-house">
-              <option value="الكل">جميع العنابر</option>
-              <option value="ع1">عنبر 1 (ع1)</option>
-              <option value="ع2">عنبر 2 (ع2)</option>
-              <option value="ع3">عنبر 3 (ع3)</option>
-              <option value="ع4">عنبر 4 (ع4)</option>
+        <div class="health-stats">
+          <div class="health-stat"><strong id="health-stat-cases">0</strong><span>حالة مسجلة</span></div>
+          <div class="health-stat"><strong id="health-stat-follow">0</strong><span>قيد المتابعة</span></div>
+          <div class="health-stat"><strong id="health-stat-vax">0</strong><span>تحصينات قادمة</span></div>
+        </div>
+        <div class="health-shortcuts">
+          <button type="button" class="health-shortcut htab-btn" data-htab="cases"><span class="health-shortcut-icon">♡</span><span><b>الحالات المرضية</b><small>تسجيل ومتابعة الحالات</small></span><i>←</i></button>
+          <button type="button" class="health-shortcut htab-btn" data-htab="vax"><span class="health-shortcut-icon vaccine">✚</span><span><b>جدول التحصينات</b><small>المواعيد والتنبيهات</small></span><i>←</i></button>
+        </div>
+      </div>
+      <div class="health-section-bar" id="health-tabs-bar">
+        <button type="button" class="btn btn-primary btn-sm htab-btn" data-htab="cases">الحالات المرضية</button>
+        <button type="button" class="btn btn-outline btn-sm htab-btn" data-htab="vax">التحصينات</button>
+      </div>
+
+      <!-- TAB 1: الحالات المرضية -->
+      <div id="htab-cases">
+        <div class="card">
+          <div class="health-list-head"><h2 class="card-title">الحالات المسجلة <span class="badge" id="hr-count-badge">0 حالة</span></h2><button type="button" class="btn btn-primary btn-sm" id="btn-health-new-case">＋ حالة جديدة</button></div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input type="search" id="hr-search" placeholder="بحث في الحالات..." />
+            <select id="hr-filter-house">
+              <option value="ALL">كل العنابر</option>
+              <option value="الكل">جميع العنابر (حالات عامة)</option>
+              <option value="ع1">ع1</option>
+              <option value="ع2">ع2</option>
+              <option value="ع3">ع3</option>
+              <option value="ع4">ع4</option>
               <option value="العزل">العزل</option>
             </select>
           </div>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label for="hr-signs">الأعراض الإكلينيكية</label>
-          <textarea id="hr-signs" rows="2" placeholder="مثال: خمول، عطس، انتفاش ريش، إسهال..."></textarea>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-hr-analyze" style="flex:2;">تحليل الأعراض والصورة واقتراح التشخيص والأدوية</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-hr-dl-case" style="flex:1;">تحميل الحالة</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-hr-share-case" style="flex:1;background:#ecfdf5;border-color:#16a34a;color:#065f46;">إرسال</button>
-        </div>
-        <div id="hr-ai-result-box" style="display:none;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:10px;font-size:0.78rem;line-height:1.65;color:#1e3a8a;margin-bottom:10px;"></div>
-        <div class="field" style="margin-bottom:8px;">
-          <label for="hr-necropsy">نتائج التشريح</label>
-          <textarea id="hr-necropsy" rows="2" placeholder="مثال: احتقان رئة، عتامة أكياس هوائية، تضخم أمعاء..."></textarea>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="hr-prelim">التشخيص المبدئي</label>
-            <input type="text" id="hr-prelim" placeholder="التشخيص المبدئي" />
-          </div>
-          <div class="field">
-            <label for="hr-confirmed">التشخيص المؤكد (إن وُجد)</label>
-            <input type="text" id="hr-confirmed" placeholder="معمل / مؤكد (اختياري)" />
-          </div>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="hr-meds">الأدوية المستخدمة</label>
-            <input type="text" id="hr-meds" placeholder="اسم الدواء التجاري" />
-          </div>
-          <div class="field">
-            <label for="hr-active">المادة الفعالة والتركيز</label>
-            <input type="text" id="hr-active" placeholder="مثال: أموكسيسيللين 50%" />
-          </div>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="hr-dose">الجرعة ومدة العلاج</label>
-            <input type="text" id="hr-dose" placeholder="مثال: 1 جم/لتر لمدة 3 أيام" />
-          </div>
-          <div class="field">
-            <label for="hr-response">الاستجابة للعلاج</label>
-            <select id="hr-response">
-              <option value="قيد المتابعة">قيد المتابعة</option>
-              <option value="ممتازة">ممتازة</option>
-              <option value="متوسطة">متوسطة</option>
-              <option value="ضعيفة">ضعيفة</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field">
-            <label for="hr-mort-before">النفوق قبل العلاج (طائر)</label>
-            <input type="number" id="hr-mort-before" inputmode="numeric" min="0" step="1" placeholder="مثال: 25" />
-          </div>
-          <div class="field">
-            <label for="hr-mort-after">النفوق بعد العلاج (طائر)</label>
-            <input type="number" id="hr-mort-after" inputmode="numeric" min="0" step="1" placeholder="مثال: 6" />
-          </div>
+          <div id="hr-compare-container"></div>
+          <div id="hr-cases-list"></div>
         </div>
 
-        <div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:9px;margin-bottom:10px;">
-          <div style="font-size:0.8rem;font-weight:700;color:#0f5c3d;margin-bottom:6px;">رفع صور الحالة (تشريح / فضلات / أعضاء)</div>
-          <div class="grid-2" style="margin-bottom:6px;">
-            <select id="hr-photo-type">
-              <option value="تشريح">صورة تشريح</option>
-              <option value="فضلات">صورة فضلات</option>
-              <option value="أعضاء">صورة أعضاء</option>
-              <option value="أخرى">صورة أخرى</option>
-            </select>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <label class="btn btn-primary btn-sm" style="flex:1;text-align:center;cursor:pointer;">
-                تصوير بالكاميرا
-                <input type="file" id="hr-photo-camera" accept="image/*" capture="environment" style="display:none;" />
-              </label>
-              <label class="btn btn-outline btn-sm" style="flex:1;text-align:center;cursor:pointer;">
-                تحميل صور من الجهاز
-                <input type="file" id="hr-photo-input" accept="image/*" multiple style="display:none;" />
-              </label>
-            </div>
-          </div>
-          <div style="font-size:0.71rem;color:#64748b;">تُضغط الصور تلقائياً وترتبط بتاريخ الحالة والعنبر والعمر لحفظها محلياً على جهازك.</div>
-          <div class="hr-thumbs" id="hr-draft-thumbs"></div>
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-hr-save" style="flex:2;">حفظ الحالة في الملف الصحي</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-hr-reset" style="flex:1;">تفريغ الحقول</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">البحث في الحالات المرضية السابقة <span class="badge" id="hr-count-badge">0 حالة</span></h2>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="search" id="hr-search" placeholder="ابحث بالمرض، الأعراض، التشريح، الدواء..." />
-          <select id="hr-filter-house">
-            <option value="ALL">كل العنابر</option>
-            <option value="الكل">جميع العنابر (حالات عامة)</option>
-            <option value="ع1">ع1</option>
-            <option value="ع2">ع2</option>
-            <option value="ع3">ع3</option>
-            <option value="ع4">ع4</option>
-            <option value="العزل">العزل</option>
-          </select>
-        </div>
-        <div id="hr-compare-container"></div>
-        <div id="hr-cases-list"></div>
-      </div>
-    
-      <!-- Manual Vaccination Schedule -->
-      <div class="card" id="vax-card">
-        <h2 class="card-title">جدول التحصينات اليدوي <span class="badge" id="vax-count-badge">0 موعد</span></h2>
-        <div style="font-size:0.76rem;color:#475569;margin-bottom:8px;">
-          جدول يدوي بالكامل: أنت من يُدخل ويعدّل المواعيد فقط — لا يقترح التطبيق أو يضيف أو يغيّر أي تحصين تلقائياً.
-        </div>
-
-        <div id="vax-alerts-area"></div>
-
-        <details style="margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;" id="vax-form-details">
-          <summary style="cursor:pointer;font-size:0.84rem;font-weight:800;color:#0f5c3d;">+ إضافة / تعديل موعد تحصين</summary>
-          <div style="margin-top:9px;">
-            <input type="hidden" id="vax-edit-id" value="" />
-            <div class="grid-2" style="margin-bottom:7px;">
-              <div class="field"><label for="vax-name">اسم التحصين *</label><input type="text" id="vax-name" placeholder="أدخل اسم التحصين يدوياً" /></div>
-              <div class="field"><label for="vax-disease">المرض المستهدف *</label><input type="text" id="vax-disease" placeholder="أدخل اسم المرض المستهدف" /></div>
-            </div>
-            <div class="grid-2" style="margin-bottom:7px;">
-              <div class="field"><label for="vax-date">تاريخ التحصين *</label><input type="date" id="vax-date" /></div>
-              <div class="field"><label for="vax-age">العمر وقت التحصين (يوم)</label><input type="number" id="vax-age" inputmode="numeric" min="0" step="1" placeholder="يُحسب من بداية الدورة" /></div>
-            </div>
-            <div class="field" style="margin-bottom:7px;">
-              <label>العنبر أو العنابر المستهدفة</label>
-              <div class="vax-houses-row">
-                <label><input type="checkbox" class="vax-h-cb" value="ع1" checked /> ع1</label>
-                <label><input type="checkbox" class="vax-h-cb" value="ع2" checked /> ع2</label>
-                <label><input type="checkbox" class="vax-h-cb" value="ع3" checked /> ع3</label>
-                <label><input type="checkbox" class="vax-h-cb" value="ع4" checked /> ع4</label>
+        <details class="card" id="hr-form-details" style="margin-top:10px;">
+          <summary style="cursor:pointer;font-size:0.95rem;font-weight:800;color:#0f5c3d;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+            <span>＋ تسجيل / تعديل حالة مرضية</span>
+            <span class="badge" id="hr-form-badge">حالة جديدة</span>
+          </summary>
+          <div style="margin-top:12px;">
+            <input type="hidden" id="hr-edit-id" value="" />
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="field">
+                <label for="hr-house">العنبر</label>
+                <select id="hr-house">
+                  <option value="الكل">جميع العنابر</option>
+                  <option value="ع1">عنبر 1 (ع1)</option>
+                  <option value="ع2">عنبر 2 (ع2)</option>
+                  <option value="ع3">عنبر 3 (ع3)</option>
+                  <option value="ع4">عنبر 4 (ع4)</option>
+                  <option value="العزل">العزل</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hr-age">العمر (يوم)</label>
+                <input type="number" id="hr-age" inputmode="numeric" min="0" step="1" placeholder="مثال: 18" />
               </div>
             </div>
-            <div class="grid-2" style="margin-bottom:7px;">
-              <div class="field"><label for="vax-type">نوع اللقاح (اختياري)</label><input type="text" id="vax-type" placeholder="مثال: حي مضعّف / ميت" /></div>
-              <div class="field"><label for="vax-method">طريقة التحصين (اختياري)</label><input type="text" id="vax-method" placeholder="مثال: ماء شرب / تقطير / رش / حقن" /></div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="field">
+                <label for="hr-date">تاريخ ظهور الأعراض</label>
+                <input type="date" id="hr-date" />
+              </div>
+              <div class="field">
+                <label for="hr-disease">المرض / الاشتباه</label>
+                <input type="text" id="hr-disease" placeholder="مثال: تنفسي / كوكسيديا" />
+              </div>
             </div>
-            <div class="grid-2" style="margin-bottom:7px;">
-              <div class="field"><label for="vax-alert-days">التنبيه قبل الموعد (أيام)</label><input type="number" id="vax-alert-days" inputmode="numeric" min="0" max="14" value="1" /></div>
-              <div class="field"><label for="vax-notes">ملاحظات</label><input type="text" id="vax-notes" placeholder="ملاحظات اختيارية" /></div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="hr-signs">الأعراض أو الملاحظة الرئيسية</label>
+              <textarea id="hr-signs" rows="2" placeholder="مثال: خمول، عطس، انتفاش ريش، إسهال..."></textarea>
             </div>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-vax-save" style="flex:2;">حفظ موعد التحصين</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-vax-reset" style="flex:1;">تفريغ</button>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="hr-meds">العلاج المستخدم</label>
+                <input type="text" id="hr-meds" placeholder="اسم الدواء التجاري" />
+              </div>
+              <div class="field">
+                <label for="hr-response">الاستجابة للعلاج</label>
+                <select id="hr-response">
+                  <option value="قيد المتابعة">قيد المتابعة</option>
+                  <option value="ممتازة">ممتازة</option>
+                  <option value="متوسطة">متوسطة</option>
+                  <option value="ضعيفة">ضعيفة</option>
+                </select>
+              </div>
+            </div>
+
+            <details style="margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;">
+              <summary style="cursor:pointer;font-size:0.84rem;font-weight:700;color:#334155;">تفاصيل إضافية (تشخيص، تشريح، جرعة، نافق وصور)</summary>
+              <div style="margin-top:10px;">
+                <div class="field" style="margin-bottom:8px;">
+                  <label for="hr-necropsy">نتائج التشريح</label>
+                  <textarea id="hr-necropsy" rows="2" placeholder="مثال: احتقان رئة، عتامة أكياس هوائية..."></textarea>
+                </div>
+                <div class="grid-2" style="margin-bottom:8px;">
+                  <div class="field">
+                    <label for="hr-prelim">التشخيص المبدئي</label>
+                    <input type="text" id="hr-prelim" placeholder="التشخيص المبدئي" />
+                  </div>
+                  <div class="field">
+                    <label for="hr-confirmed">التشخيص المؤكد (معمل)</label>
+                    <input type="text" id="hr-confirmed" placeholder="اختياري" />
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-bottom:8px;">
+                  <div class="field">
+                    <label for="hr-active">المادة الفعالة والتركيز</label>
+                    <input type="text" id="hr-active" placeholder="مثال: أموكسيسيلين 50%" />
+                  </div>
+                  <div class="field">
+                    <label for="hr-dose">الجرعة والمدة</label>
+                    <input type="text" id="hr-dose" placeholder="مثال: 1 جم/لتر لمدة 3 أيام" />
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-bottom:8px;">
+                  <div class="field">
+                    <label for="hr-mort-before">النفوق قبل العلاج (طائر)</label>
+                    <input type="number" id="hr-mort-before" inputmode="numeric" min="0" step="1" placeholder="0" />
+                  </div>
+                  <div class="field">
+                    <label for="hr-mort-after">النفوق بعد العلاج (طائر)</label>
+                    <input type="number" id="hr-mort-after" inputmode="numeric" min="0" step="1" placeholder="0" />
+                  </div>
+                </div>
+                <div style="background:#fff;border:1px dashed #94a3b8;border-radius:10px;padding:9px;margin-bottom:8px;">
+                  <div style="font-size:0.8rem;font-weight:700;color:#0f5c3d;margin-bottom:6px;">صور الحالة (استخدم صوراً خفيفة لتسريع المزامنة السحابية)</div>
+                  <div class="grid-2" style="margin-bottom:6px;">
+                    <select id="hr-photo-type">
+                      <option value="تشريح">صورة تشريح</option>
+                      <option value="فضلات">صورة فضلات</option>
+                      <option value="أعضاء">صورة أعضاء</option>
+                      <option value="أخرى">صورة أخرى</option>
+                    </select>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <label class="btn btn-primary btn-sm" style="flex:1;text-align:center;cursor:pointer;">
+                        تصوير
+                        <input type="file" id="hr-photo-camera" accept="image/*" capture="environment" style="display:none;" />
+                      </label>
+                      <label class="btn btn-outline btn-sm" style="flex:1;text-align:center;cursor:pointer;">
+                        من الجهاز
+                        <input type="file" id="hr-photo-input" accept="image/*" multiple style="display:none;" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="hr-thumbs" id="hr-draft-thumbs"></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-hr-analyze" style="flex:2;">تحليل الأعراض والصورة</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-hr-dl-case" style="flex:1;">تحميل الحالة</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-hr-share-case" style="flex:1;background:#ecfdf5;border-color:#16a34a;color:#065f46;">إرسال</button>
+                </div>
+                <div id="hr-ai-result-box" style="display:none;background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:10px;font-size:0.78rem;line-height:1.65;color:#1e3a8a;margin-top:8px;"></div>
+              </div>
+            </details>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-hr-save" style="flex:2;">حفظ الحالة</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-hr-reset" style="flex:1;">تفريغ</button>
             </div>
           </div>
         </details>
-
-        <div class="vax-tabs">
-          <button type="button" class="vax-tab-btn active" data-vf="all">الكل</button>
-          <button type="button" class="vax-tab-btn" data-vf="upcoming">القادمة</button>
-          <button type="button" class="vax-tab-btn" data-vf="overdue">المتأخرة</button>
-          <button type="button" class="vax-tab-btn" data-vf="done">المنفذة</button>
-        </div>
-
-        <div id="vax-list"></div>
       </div>
-</section>
+
+      <!-- TAB 2: جدول التحصينات -->
+      <div id="htab-vax" hidden>
+        <div class="card" id="vax-card">
+          <h2 class="card-title">مواعيد التحصين <span class="badge" id="vax-count-badge">0 موعد</span></h2>
+          <div id="vax-alerts-area"></div>
+
+          <details style="margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;" id="vax-form-details">
+            <summary style="cursor:pointer;font-size:0.86rem;font-weight:800;color:#0f5c3d;">＋ إضافة / تعديل موعد تحصين</summary>
+            <div style="margin-top:9px;">
+              <input type="hidden" id="vax-edit-id" value="" />
+              <div class="grid-2" style="margin-bottom:7px;">
+                <div class="field"><label for="vax-name">اسم التحصين *</label><input type="text" id="vax-name" placeholder="اسم التحصين" /></div>
+                <div class="field"><label for="vax-age">العمر (يوم)</label><input type="number" id="vax-age" inputmode="numeric" min="0" step="1" placeholder="تلقائي" /></div>
+              </div>
+              <div class="grid-2" style="margin-bottom:7px;">
+                <div class="field"><label for="vax-date">تاريخ التحصين *</label><input type="date" id="vax-date" /></div>
+                <div class="field"><label for="vax-method">طريقة التحصين</label><input type="text" id="vax-method" placeholder="ماء شرب / تقطير / رش / حقن" /></div>
+              </div>
+              <div class="field" style="margin-bottom:7px;">
+                <label>العنابر المستهدفة</label>
+                <div class="vax-houses-row">
+                  <label><input type="checkbox" class="vax-h-cb" value="ع1" checked /> ع1</label>
+                  <label><input type="checkbox" class="vax-h-cb" value="ع2" checked /> ع2</label>
+                  <label><input type="checkbox" class="vax-h-cb" value="ع3" checked /> ع3</label>
+                  <label><input type="checkbox" class="vax-h-cb" value="ع4" checked /> ع4</label>
+                </div>
+              </div>
+              <details style="margin-bottom:8px;background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;">
+                <summary style="cursor:pointer;font-size:0.81rem;font-weight:700;color:#475569;">تفاصيل إضافية (المرض، نوع اللقاح، التنبيه والملاحظات)</summary>
+                <div style="margin-top:8px;">
+                  <div class="grid-2" style="margin-bottom:7px;">
+                    <div class="field"><label for="vax-disease">المرض المستهدف</label><input type="text" id="vax-disease" placeholder="المرض المستهدف" /></div>
+                    <div class="field"><label for="vax-type">نوع اللقاح</label><input type="text" id="vax-type" placeholder="حي مضعّف / ميت" /></div>
+                  </div>
+                  <div class="grid-2" style="margin-bottom:4px;">
+                    <div class="field"><label for="vax-alert-days">التنبيه قبل الموعد (أيام)</label><input type="number" id="vax-alert-days" inputmode="numeric" min="0" max="14" value="1" /></div>
+                    <div class="field"><label for="vax-notes">ملاحظات</label><input type="text" id="vax-notes" placeholder="اختياري" /></div>
+                  </div>
+                </div>
+              </details>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-vax-save" style="flex:2;">حفظ موعد التحصين</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-vax-reset" style="flex:1;">تفريغ</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="vax-tabs">
+            <button type="button" class="vax-tab-btn active" data-vf="all">الكل</button>
+            <button type="button" class="vax-tab-btn" data-vf="upcoming">القادمة</button>
+            <button type="button" class="vax-tab-btn" data-vf="overdue">المتأخرة</button>
+            <button type="button" class="vax-tab-btn" data-vf="done">المنفذة</button>
+          </div>
+          <div id="vax-list"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== PAGE: ENVIRONMENT (3 FIELDS ONLY) ==================== -->
     <section id="page-env" class="page">
@@ -4810,9 +4933,9 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
             const preservedFinHistory = Array.isArray(state.financeHistory) ? state.financeHistory : null;
             const preservedLogo = state.setup && state.setup.farmLogoDataUrl ? state.setup.farmLogoDataUrl : null;
             state = createDefaultState();
-            // Start a genuinely clean cycle: medicine stock and user-maintained drug catalogue are reset too.
+            // Reset medicine stock for the new cycle, while keeping the reference drug database intact.
             state.medicineInventory = [];
-            state.vetDrugsDb = [];
+            if (!Array.isArray(state.vetDrugsDb)) state.vetDrugsDb = [];
             if (preservedArchive.length) state.cyclesArchive = preservedArchive;
             if (preservedAlerts) state.smartAlertsConfig = preservedAlerts;
             if (preservedFinHistory) state.financeHistory = preservedFinHistory;
@@ -7985,10 +8108,22 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         });
       }
 
+      function renderHealthDashboard() {
+        const cases = ensureHealthCases();
+        const vax = ensureVaccinations();
+        const follow = cases.filter(function (c) { return c.status === 'قيد المتابعة' || c.response === 'قيد المتابعة'; }).length;
+        const upcoming = vax.filter(function (v) { const st = getVaxStatus(v); return st === 'upcoming' || st === 'today'; }).length;
+        const set = function (id, value) { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+        set('health-stat-cases', cases.length);
+        set('health-stat-follow', follow);
+        set('health-stat-vax', upcoming);
+      }
+
       function renderHealthTab() {
         const list = ensureHealthCases();
         const badge = document.getElementById('hr-count-badge');
         if (badge) badge.textContent = list.length + ' حالة';
+        renderHealthDashboard();
         if (!document.getElementById('hr-date').value) document.getElementById('hr-date').value = getTodayISO();
         if (!document.getElementById('hr-age').value) document.getElementById('hr-age').value = state.currentDay || 1;
 
@@ -8200,37 +8335,62 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         return state.vetDrugsDb;
       }
 
-      // Grounded pairwise compatibility rules (NO assumption that unknown = safe)
+      // Expanded grounded pairwise compatibility rules (59-video pharmacology knowledge base)
       function evaluateDrugMix(drugA, drugB) {
-        const a = ((drugA.activeIngredient || '') + ' ' + (drugA.brandName || '')).toLowerCase();
-        const b = ((drugB.activeIngredient || '') + ' ' + (drugB.brandName || '')).toLowerCase();
+        const norm = d => ((d.activeIngredient || '') + ' ' + (d.brandName || '')).toLowerCase();
+        const a = norm(drugA), b = norm(drugB);
         const has = (txt, terms) => terms.some(t => txt.includes(t));
         const pair = (x, y) => (has(a, x) && has(b, y)) || (has(a, y) && has(b, x));
+
         if (drugA.banned || drugB.banned) {
-          return {cls:'conflict',title:'تحذير تنظيمي — راجع حالة تسجيل المنتج',conflict:'أحد المنتجين موسوم داخل قاعدة البيانات بأنه غير مسموح؛ لا تستخدمه قبل التحقق من الجهة التنظيمية.',documentedCompat:'لا يُقيّم الخلط قبل حسم قانونية الاستخدام.',chemRisk:'غير applicable.',separate:'لا تستخدم المنتج الموسوم قبل التحقق من تسجيله للدواجن المنتجة للغذاء.',ref:'بيانات المنتج المحفوظة داخل التطبيق؛ يلزم التحقق من النشرة والجهة التنظيمية.'};
+          return {cls:'conflict',title:'تحذير تنظيمي — راجع حالة تسجيل المنتج',conflict:'أحد المنتجين موسوم داخل قاعدة البيانات بأنه غير مسموح؛ لا تستخدمه قبل التحقق من الجهة التنظيمية.',documentedCompat:'لا يُقيّم الخلط قبل حسم قانونية الاستخدام.',chemRisk:'غير قابل للتقييم قبل حسم قانونية الاستخدام.',separate:'لا تستخدم المنتج الموسوم قبل التحقق من تسجيله للدواجن المنتجة للغذاء.',ref:'بيانات المنتج المحفوظة داخل التطبيق؛ يلزم التحقق من النشرة والجهة التنظيمية.'};
         }
-        if (pair(['تيامولين','tiamulin'], ['مونينسين','monensin','سالينومايسين','salinomycin','ناراسين','narasin'])) {
-          return {cls:'conflict',title:'تداخل سمي مهم — لا تستخدم بالتزامن',conflict:'التيامولين قد يسبب تداخلاً سُمياً مع بعض مضادات الكوكسيديا الأيونوفورية مثل Monensin وSalinomycin وNarasin.',documentedCompat:'غير متوافق وفق نشرات منتجات محددة.',chemRisk:'خطر سمية وتدهور حالة الطيور.',separate:'يُمنع الجمع، وتُراجع نشرة التيامولين والأيونوفور لتحديد فترة الفصل؛ بعض النشرات تحدد 7 أيام قبل/بعد ولا تُعمم المدة دون مراجعة المنتج.',ref:'نشرات منتجات Tiamulin وionophores المعتمدة — تختلف شروط وفترات الفصل باختلاف المنتج.'};
+        if (pair(['كلورامفينيكول','chloramphenicol'], [''])) {
+          return {cls:'conflict',title:'محظور عالمياً في الدواجن المنتجة للغذاء',conflict:'الكلورامفينيكول محظور استخدامه في حيوانات الغذاء لخطر سميته على الإنسان.',documentedCompat:'ممنوع الاستخدام والخلط.',chemRisk:'خطر تنظيمي وصحي شديد.',separate:'استبدله ببديل مسجّل ومعتمد (مثل الفلورفينيكول وفق النشرة).',ref:'قواعد التسجيل البيطري ومراجع فارما الدواجن.'};
+        }
+        if (pair(['تيامولين','tiamulin','فالينيمولين','valnemulin'], ['مونينسين','monensin','سالينومايسين','salinomycin','ناراسين','narasin','مادوراميسين','maduramicin','أيونوفور','ionophore'])) {
+          return {cls:'conflict',title:'تداخل سمّي قاتل — ممنوع التزامن',conflict:'التيامولين/الفالينيمولين يثبط إنزيمات الكبد CYP450 مما يسبب تراكماً سمّياً قاتلاً للأيونوفورات (Monensin, Salinomycin, Narasin).',documentedCompat:'غير متوافق نهائياً.',chemRisk:'تسمم حاد ونفوق مرتفع.',separate:'يُمنع الجمع تماماً مع ضرورة مراجعة فترة الفصل في النشرة (تصل غالباً إلى 7 أيام قبل/بعد).',ref:'نشرات Tiamulin والأيونوفورات ومراجع فارما الدواجن.'};
         }
         if (pair(['أمبروليوم','amprolium'], ['فيتامين ب1','thiamine','vitamin b1','ثيامين'])) {
-          return {cls:'caution',title:'تضاد دوائي محتمل — تجنب التزامن غير المبرر',conflict:'Amprolium مضاد للثيامين؛ إعطاء Vitamin B1 بالتزامن قد يقلل فعاليته العلاجية.',documentedCompat:'لا يُنصح بالتزامن أثناء علاج الأمبروليوم إلا بتوجيه بيطري واضح.',chemRisk:'التداخل هنا دوائي/وظيفي وليس حكماً على صفاء المحلول.',separate:'افصل إعطاء B1 عن فترة علاج Amprolium وفق النشرة والطبيب البيطري.',ref:'نشرات Amprolium ومراجع التداخل مع Thiamine.'};
+          return {cls:'caution',title:'تضاد دوائي — تجنب التزامن',conflict:'الأمبروليوم مضاد للثيامين (فيتامين ب1)؛ إعطاؤهما معاً يُضعف فعالية علاج الكوكسيديا.',documentedCompat:'لا يُنصح بالجمع أثناء فترة العلاج.',chemRisk:'تضاد وظيفي يقلل الكفاءة العلاجية.',separate:'افصل فيتامين ب1 عن فترة علاج الأمبروليوم وفق النشرة والطبيب البيطري.',ref:'نشرات Amprolium ومراجع التداخل مع Thiamine.'};
         }
-        if (pair(['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','تتراسيكلين','tetracycline'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals'])) {
-          return {cls:'caution',title:'قد يقل الامتصاص — راجع النشرة والفاصل الزمني',conflict:'قد ترتبط التتراسيكلينات ببعض المعادن متعددة التكافؤ وينخفض امتصاصها.',documentedCompat:'لا يُفترض أن الجمع في ماء الشرب مناسب؛ يعتمد على المنتج والماء.',chemRisk:'تكوين معقدات قد تقلل التوافر الحيوي.',separate:'افصل عن المعادن/الإلكتروليتات وفق نشرة المنتج؛ الفاصل يختلف بين المنتجات.',ref:'نشرات مستحضرات Doxycycline/Tetracyclines.'};
+        if (pair(['أموكسيسيلين','amoxicillin','أمبيسيلين','ampicillin'], ['أمبروليوم','amprolium'])) {
+          return {cls:'caution',title:'يفضّل الفصل بسقوة منفصلة',conflict:'اجتماع الأموكسيسيلين مع الأمبروليوم في نفس السقوة قد يؤثر في الاستفادة المثلى من أحدهما حسب درجة حموضة الماء.',documentedCompat:'غير موصى بالجمع المباشر في نفس الخزان.',chemRisk:'احتمال تأثر الثبات أو الامتصاص في ماء الشرب.',separate:'استخدم سقوة منفصلة لكل دواء بدلاً من خلطهما في تانك واحد.',ref:'إرشادات فارما الدواجن (محاضرات البنسلين والأمبروليوم).'};
         }
-        if (pair(['إنروفلوكساسين','enrofloxacin'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals'])) {
-          return {cls:'caution',title:'قد يقل الامتصاص — راجع التسجيل والنشرة',conflict:'قد تؤثر المعادن متعددة التكافؤ في امتصاص بعض الفلوروكينولونات.',documentedCompat:'لا يُفترض التوافق دون نشرة المنتج.',chemRisk:'احتمال تكوين معقدات تقلل الامتصاص.',separate:'لا تستخدم المنتج إلا إذا كان مسجلاً ومسموحاً للدواجن في بلدك؛ اتبع النشرة بشأن المعادن.',ref:'نشرة المنتج والاشتراطات التنظيمية المحلية.'};
+        if (pair(['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','تتراسيكلين','tetracycline','إنروفلوكساسين','enrofloxacin','ديفلوكساسين','difloxacin','فلوميكوين','flumequine','سيبروفلوكساسين','ciprofloxacin'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals','إلكتروليت','electrolyte'])) {
+          return {cls:'caution',title:'انخفاض الامتصاص (معقدات غير قابلة للامتصاص)',conflict:'ترتبط التتراسيكلينات والفلوروكوينولونات بالمعادن متعددة التكافؤ (الكالسيوم/الماغنسيوم/الحديد) فينخفض امتصاصها بشدة.',documentedCompat:'لا يُفترض صلاحية الجمع في ماء الشرب.',chemRisk:'تكوين معقدات (Chelation) تقلل التوافر الحيوي.',separate:'افصل عن المعادن/الإلكتروليتات وراقب عسر المياه وفق نشرة المنتج.',ref:'نشرات Tetracyclines/Fluoroquinolones ومحاضرات فارما الدواجن.'};
         }
-        if (pair(['حمض عضوي','أحماض عضوية','organic acid','organic acids'], ['لقاح حي','live vaccine','لقاحات حية'])) {
-          return {cls:'caution',title:'لا تخلط الأحماض العضوية مع اللقاح الحي',conflict:'قد تؤثر الحموضة في حيوية اللقاح.',documentedCompat:'لا يُعتمد الخلط في نفس ماء التحصين.',chemRisk:'انخفاض حيوية اللقاح أو كفاءة التحصين.',separate:'أوقف الأحماض ومطهرات المياه حول التحصين وفق تعليمات اللقاح والمنتج؛ لا تعتمد فاصلاً زمنياً موحداً.',ref:'تعليمات الشركة المنتجة للقاح وإرشادات جودة ماء التحصين.'};
+        if (pair(['سلفا','sulfa','سلفاديميدين','sulfadimidine','سلفاكينوكسالين','sulfaquinoxaline','سلفاميثوكسازول','sulfamethoxazole'], ['حمض','أحماض','acid','organic acid','هيكسامين','hexamine','paba'])) {
+          return {cls:'conflict',title:'تعارض مع السلفا — خطر ترسّب أو إبطال مفعول',conflict:'المحمضات تزيد خطر ترسّب بلورات السلفا في الكلى، بينما PABA يبطل عمل السلفا مباشرة، والهيكسامين قد يولّد ترسيباً معوياً.',documentedCompat:'غير متوافق في نفس السقوة.',chemRisk:'خطر اعتلال كلوي أو فشل علاجي.',separate:'تجنّب الأحماض ومشتقات PABA مع السلفا وحافظ على إدرار جيد وماء قلوي معتدل إن أوصى الطبيب.',ref:'محاضرات السلفوناميد في فارما الدواجن.'};
+        }
+        if (pair(['حمض عضوي','أحماض عضوية','organic acid','organic acids','مضاد سموم','antitoxin','غسيل كلوي','renal wash','مدر بول','ليكتين','lectin'], ['لقاح حي','live vaccine','لقاحات حية','تحصين'])) {
+          return {cls:'caution',title:'لا يُخلط مع اللقاح الحي (فصل إلزامي)',conflict:'المحمضات ومطهرات المياه ومضادات السموم قد تُفقد اللقاح الحي حيويته أو تُعيق الاستجابة المناعية.',documentedCompat:'غير متوافق مع ماء التحصين.',chemRisk:'ضعف كفاءة التحصين.',separate:'أوقفها قبل وبعد التحصين الحي (والليكتين 2–3 أيام حول التحصين) وفق تعليمات اللقاح.',ref:'تعليمات اللقاحات وإرشادات فارما الدواجن.'};
+        }
+        const cidalList = ['أموكسيسيلين','amoxicillin','أمبيسيلين','ampicillin','سيفرادين','cephradine','سيفتيوفور','ceftiofur','فلوميكوين','flumequine','ديفلوكساسين','difloxacin','إنروفلوكساسين','enrofloxacin','كوليستين','colistin','أبراميسين','apramycin','نيومايسين','neomycin','باستراسين','bacitracin','سبيكتينومايسين','spectinomycin'];
+        const staticList = ['تايلوزين','tylosin','تلميكوزين','tilmicosin','تيلفالوسين','tylvalosin','إريثرومايسين','erythromycin','سبيرامايسين','spiramycin','دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','فلورفينيكول','florfenicol','ثيامفينيكول','thiamphenicol','لينكومايسين','lincomycin','تيامولين','tiamulin'];
+        const jokerList = ['كوليستين','colistin','نيومايسين','neomycin'];
+        const r30 = ['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','كلوروتتراسيكلين','chlortetracycline','تتراسيكلين','tetracycline','سبيكتينومايسين','spectinomycin','أبراميسين','apramycin','نيومايسين','neomycin'];
+        const r50 = ['تايلوزين','tylosin','تلميكوزين','tilmicosin','تيلفالوسين','tylvalosin','إريثرومايسين','erythromycin','سبيرامايسين','spiramycin','لينكومايسين','lincomycin','فلورفينيكول','florfenicol','ثيامفينيكول','thiamphenicol','تيامولين','tiamulin'];
+
+        if (pair(r30, r30) && !(a === b)) {
+          return {cls:'caution',title:'تنافس على نفس موقع العمل (30S + 30S)',conflict:'كلا الدواءين يستهدف تحت الوحدة الريبوسومية 30S، ما قد يسبب تنافساً دوائياً وتقليل الفائدة.',documentedCompat:'يفضّل تجنّب الجمع ما لم تكن تركيبة تجارية معتمدة.',chemRisk:'تضاد تنافسي داخل البكتيريا.',separate:'استخدم بديلاً من آلية عمل مختلفة أو استشر الطبيب البيطري.',ref:'القواعد العامة لخلط المضادات الحيوية (فارما الدواجن).'};
+        }
+        if (pair(r50, r50) && !(a === b)) {
+          return {cls:'caution',title:'تنافس على نفس موقع العمل (50S + 50S)',conflict:'كلا الدواءين يستهدف تحت الوحدة الريبوسومية 50S، ما قد يضعف الأثر التآزري.',documentedCompat:'يفضّل تجنّب الجمع ما لم تكن تركيبة تجارية معتمدة.',chemRisk:'تضاد تنافسي داخل البكتيريا.',separate:'اختر دواءً يعمل على موقع مختلف أو افصل الاستخدام.',ref:'القواعد العامة لخلط المضادات الحيوية (فارما الدواجن).'};
+        }
+        if (pair(cidalList, staticList)) {
+          if (has(a, jokerList) || has(b, jokerList)) {
+            return {cls:'compat',title:'متوافق استثنائياً (جوكر معوي)',conflict:'رغم الجمع بين قاتل وموقف، يعمل الكوليستين/النيومايسين موضعياً داخل الأمعاء كـ«جوكر» دون تضاد جهازي كبير.',documentedCompat:'توليفة شائعة في الدواجن وفق نشرات معتمدة (بعد التأكد من عدم الخلط الفيزيائي المباشر إن لم توثّقه النشرة).',chemRisk:'تحقق من صفاء المحلول وعدم الترسب عند التركيز العالي.',separate:'راجع النشرة التجارية لكل منتج للتأكد من طريقة الذوبان ومدة السحب.',ref:'قاعدة الجوكر المعوي — محاضرات فارما الدواجن.'};
+          }
+          return {cls:'conflict',title:'تضاد محتمل: قاتل (Cidal) + موقف (Static)',conflict:'المضاد الموقف يبطئ نمو البكتيريا مما يضعف عمل المضاد القاتل الذي يحتاج بكتيريا نشطة.',documentedCompat:'تجنّب الجمع إلا بتركيبة موثقة أو توجيه بيطري.',chemRisk:'انخفاض الفعالية العلاجية.',separate:'اختر قاتل+قاتل أو موقف+موقف أو افصل بسقوات مستقلة بتوجيه الطبيب البيطري.',ref:'القواعد العامة لخلط المضادات الحيوية (فارما الدواجن).'};
         }
         return {
           cls:'unknown',
           title:'غير موثق — لا تعتبر الخلط آمناً',
-          conflict:'لا توجد قاعدة موثقة كافية في بيانات المنتجين لتأكيد وجود تعارض أو نفيه.',
+          conflict:'لا توجد قاعدة تعارض مسجلة لهذا الزوج تحديداً، لكن هذا لا يثبت أمان الخلط الفيزيائي أو الكيميائي.',
           documentedCompat:'لا يوجد توافق موثق بين هذين المستحضرين تحديداً.',
-          chemRisk:'قد تختلف الذوبانية والثبات ودرجة الحموضة والتأثير داخل الطائر بحسب التركيب والماء والتركيز.',
-          separate:'الأكثر أماناً عدم الخلط في نفس الخزان أو السقوة حتى تتوفر نشرة موثقة أو موافقة بيطرية على المنتجين المحددين.',
+          chemRisk:'قد تختلف الذوبانية والثبات ودرجة الحموضة (pH) حسب التركيب وجودة الماء.',
+          separate:'الأكثر أماناً عدم الخلط في نفس الخزان أو السقوة حتى تتوفر نشرة موثقة أو موافقة بيطرية.',
           ref:'نشرة كل منتج تجاري على حدة؛ غياب البيانات لا يثبت الأمان.'
         };
       }
@@ -8583,6 +8743,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 
       function renderVaxSection() {
         const list = ensureVaccinations();
+        renderHealthDashboard();
         const badge = document.getElementById('vax-count-badge');
         if (badge) badge.textContent = list.length + ' موعد';
         const alertHtml = buildVaxAlertHtml();
@@ -9599,7 +9760,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         const items = state.medicineInventory || [];
         const body = document.getElementById('medicine-inventory-tbody');
         const select = document.getElementById('inv-in-med');
-        if (select) select.innerHTML = '<option value="">اختر الصنف</option>' + items.map(function (it) { return '<option value="' + escAttr(it.id) + '">' + escAttr(it.name) + '</option>'; }).join('');
+        if (select) select.innerHTML = '<option value="">اختر الصنف</option>' + items.map(function (it) { return '<option value="' + escAttr(it.id) + '">' + escAttr(it.name) + ' (' + escAttr(it.unit || 'جم') + ')</option>'; }).join('');
         if (!body) return;
         if (!items.length) {
           body.innerHTML = '<tr><td colspan="5" style="padding:12px;color:#64748b;">لا توجد أصناف مخزنية. ابدأ بإضافة صنف ورصيده الافتتاحي.</td></tr>';
@@ -9611,7 +9772,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           const bal = num(it.openingG) + receipts - dispensed;
           const alert = num(it.alertG);
           const status = bal < 0 ? ' — رصيد بالسالب: راجع الصرف' : (alert > 0 && bal <= alert ? ' — وصل لحد التنبيه' : '');
-          return '<tr><td style="padding:7px 4px;border:1px solid #e2e8f0;font-weight:700;">' + escAttr(it.name) + (it.strength ? '<div style="font-size:.72rem;color:#64748b;">' + escAttr(it.strength) + '</div>' : '') + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(num(it.openingG),1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(receipts,1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(dispensed,1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;font-weight:800;color:' + (bal < 0 || (alert > 0 && bal <= alert) ? '#b45309' : '#0f5c3d') + ';">' + fmtDec(bal,1) + status + '</td></tr>';
+          var u = escAttr(it.unit || 'جم'); return '<tr><td style="padding:7px 4px;border:1px solid #e2e8f0;font-weight:700;">' + escAttr(it.name) + ' <span style="font-size:.7rem;color:#475569;font-weight:600;">(' + u + ')</span>' + (it.strength ? '<div style="font-size:.72rem;color:#64748b;">' + escAttr(it.strength) + '</div>' : '') + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(num(it.openingG),1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(receipts,1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;">' + fmtDec(dispensed,1) + '</td><td style="padding:7px 4px;border:1px solid #e2e8f0;font-weight:800;color:' + (bal < 0 || (alert > 0 && bal <= alert) ? '#b45309' : '#0f5c3d') + ';">' + fmtDec(bal,1) + ' ' + u + status + '</td></tr>';
         }).join('');
       }
 
@@ -9625,7 +9786,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           const duplicate = (state.medicineInventory || []).some(function (x) { return x.name.trim().toLowerCase() === name.toLowerCase(); });
           if (duplicate) { showToast('الصنف موجود بالفعل؛ استخدم تسجيل الوارد لإضافة كمية', 'error'); return; }
           if (!Array.isArray(state.medicineInventory)) state.medicineInventory = [];
-          state.medicineInventory.push({ id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2,7), name: name, strength: (document.getElementById('inv-med-strength').value || '').trim(), openingG: num(opening), alertG: num(document.getElementById('inv-med-alert').value), receipts: [] });
+          state.medicineInventory.push({ id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2,7), name: name, strength: (document.getElementById('inv-med-strength').value || '').trim(), unit: ((document.getElementById('inv-med-unit') || {}).value || 'جم'), openingG: num(opening), alertG: num(document.getElementById('inv-med-alert').value), receipts: [] });
           ['inv-med-name','inv-med-strength','inv-med-opening','inv-med-alert'].forEach(function (id) { document.getElementById(id).value = ''; });
           saveState(); renderMedicineInventory(); renderMedList(); showToast('تمت إضافة الصنف للمخزن');
         });
@@ -12769,7 +12930,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
           state.healthCases = [];
           state.vaccinations = [];
           state.medicineInventory = [];
-          state.vetDrugsDb = [];
+          if (!Array.isArray(state.vetDrugsDb)) state.vetDrugsDb = [];
           state.finance = { cycleName: 'الدورة الحالية', costs: {}, sales: [] };
           if (state.setup) state.setup.startDate = new Date().toISOString().slice(0, 10);
 
@@ -13902,6 +14063,275 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
     const open = e.target.closest('[data-med-open]');
     if (open) { showPanel(open.getAttribute('data-med-open')); return; }
     if (e.target.closest('[data-med-back]')) showHome();
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  window.PHARMA_KB = {
+    actives: [
+      { id:'amox', ar:'أموكسيسيلين', en:'Amoxicillin', grp:'جدار الخلية', mode:'قاتل (Cidal)', target:'جدار الخلية', exc:'كلوي', dose:'20 مجم/كجم (استرشادي)', shift:'سقوة نبضية 4–6 ساعات', reg:'مسجّل (افصل عن الأمبروليوم)', immune:true },
+      { id:'ampi', ar:'أمبيسيلين', en:'Ampicillin', grp:'جدار الخلية', mode:'قاتل (Cidal)', target:'جدار الخلية', exc:'كلوي', dose:'20 مجم/كجم (استرشادي)', shift:'سقوة نبضية 4–6 ساعات', reg:'مسجّل', immune:true },
+      { id:'cefr', ar:'سيفرادين', en:'Cephradine', grp:'جدار الخلية', mode:'قاتل (Cidal)', target:'جدار الخلية', exc:'كلوي', dose:'10–20 مجم/كجم (استرشادي)', shift:'سقوة نبضية 4–6 ساعات', reg:'مسجّل', immune:true },
+      { id:'ceft', ar:'سيفتيوفور', en:'Ceftiofur', grp:'جدار الخلية', mode:'قاتل (Cidal)', target:'جدار الخلية', exc:'كلوي', dose:'0.2 مجم/كتكوت (حقن عمر يوم)', shift:'جرعة حقن واحدة', reg:'مخصص غالباً للحقن', immune:true },
+      { id:'difl', ar:'ديفلوكساسين', en:'Difloxacin', grp:'فلوروكوينولون', mode:'قاتل (Cidal)', target:'DNA', exc:'صفراوي/كلوي', dose:'10 مجم/كجم (استرشادي)', shift:'سقوة نبضية 4–6 ساعات', reg:'الفلوروكوينولون المسجل للدواجن بمصر', immune:true },
+      { id:'flum', ar:'فلوميكوين', en:'Flumequine', grp:'فلوروكوينولون', mode:'قاتل (Cidal)', target:'DNA', exc:'كلوي', dose:'12 مجم/كجم (استرشادي)', shift:'سقوة نبضية 4–6 ساعات', reg:'تجنّب مع المعادن والماء العسر', immune:true },
+      { id:'enro', ar:'إنروفلوكساسين', en:'Enrofloxacin', grp:'فلوروكوينولون', mode:'قاتل (Cidal)', target:'DNA', exc:'كلوي/كبدي', dose:'10 مجم/كجم (استرشادي)', shift:'سقوة نبضية 4–6 ساعات', reg:'تحقق من التسجيل المحلي وتجنب المعادن', immune:false },
+      { id:'tylo', ar:'تايلوزين', en:'Tylosin', grp:'ماكروليد', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'50–100 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'مسجّل', immune:true },
+      { id:'tilm', ar:'تلميكوزين', en:'Tilmicosin', grp:'ماكروليد', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'20 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'حذر شديد — سام للبشر بالحقن العرضي', immune:true },
+      { id:'tylv', ar:'تيلفالوسين', en:'Tylvalosin', grp:'ماكروليد', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'25 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'مسجّل', immune:true },
+      { id:'eryt', ar:'إريثرومايسين', en:'Erythromycin', grp:'ماكروليد', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'30–40 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'مسجّل', immune:true },
+      { id:'spir', ar:'سبيرامايسين', en:'Spiramycin', grp:'ماكروليد', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'150 ألف وحدة/كجم شرب (100 ألف حقن)', shift:'1 مجم أديبات = 3000 وحدة دولية', reg:'مسجّل', immune:true },
+      { id:'doxy', ar:'دوكسيسيكلين', en:'Doxycycline', grp:'تتراسيكلين', mode:'موقف (Static)', target:'30S', exc:'صفراوي/معوي', dose:'20 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'تجنّب الكالسيوم والماغنسيوم والحديد', immune:true },
+      { id:'oxyt', ar:'أوكسي تتراسيكلين', en:'Oxytetracycline', grp:'تتراسيكلين', mode:'موقف (Static)', target:'30S', exc:'كلوي', dose:'40–60 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'تجنّب المعادن والماء العسر', immune:false },
+      { id:'flor', ar:'فلورفينيكول', en:'Florfenicol', grp:'تتراسيكلين', mode:'موقف (Static)', target:'50S', exc:'كلوي/كبدي', dose:'20–30 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'بديل آمن للكلورامفينيكول المحظور', immune:false },
+      { id:'thia', ar:'ثيامفينيكول', en:'Thiamphenicol', grp:'تتراسيكلين', mode:'موقف (Static)', target:'50S', exc:'كلوي', dose:'25 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'مسجّل', immune:false },
+      { id:'chlr', ar:'كلورامفينيكول', en:'Chloramphenicol', grp:'تتراسيكلين', mode:'موقف (Static)', target:'50S', exc:'كبدي', dose:'ممنوع الاستخدام', shift:'لا يُستخدم', reg:'محظور عالمياً في الدواجن', banned:true, immune:false },
+      { id:'coli', ar:'كوليستين', en:'Colistin', grp:'معوي/ببتيد', mode:'قاتل (Cidal)', target:'الغشاء الخلوي', exc:'غير ممتص معوياً', dose:'100 ألف وحدة دولية/كجم', shift:'جوكر معوي (سقوة 4–6 ساعات)', reg:'إيقاف التسجيلات الجديدة بمصر 2024', immune:true },
+      { id:'baci', ar:'باستراسين (BMD)', en:'Bacitracin', grp:'معوي/ببتيد', mode:'قاتل (Cidal)', target:'جدار الخلية', exc:'غير ممتص معوياً', dose:'8–10 مجم/كجم (استرشادي)', shift:'معوي — كلوستريديا', reg:'مسجّل', immune:true },
+      { id:'linc', ar:'لينكومايسين', en:'Lincomycin', grp:'أمينوجليكوزيد', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'40 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'مسجّل', immune:true },
+      { id:'spec', ar:'سبيكتينومايسين', en:'Spectinomycin', grp:'أمينوجليكوزيد', mode:'موقف/قاتل', target:'30S', exc:'كلوي', dose:'50 مجم/كجم شرب (30 حقن)', shift:'سقوتان 12–16 ساعة', reg:'مسجّل', immune:true },
+      { id:'apra', ar:'أبراميسين', en:'Apramycin', grp:'أمينوجليكوزيد', mode:'قاتل (Cidal)', target:'30S', exc:'كلوي', dose:'50 مجم/كجم شرب (12.5–15 حقن)', shift:'سقوة نبضية 4–6 ساعات', reg:'مسجّل', immune:true },
+      { id:'neom', ar:'نيومايسين', en:'Neomycin', grp:'أمينوجليكوزيد', mode:'قاتل (Cidal)', target:'30S', exc:'غير ممتص معوياً', dose:'راجع نشرة المنتج', shift:'جوكر معوي', reg:'مسجّل', immune:true },
+      { id:'tiam', ar:'تيامولين', en:'Tiamulin', grp:'بليوروميوتيلين/سلفا', mode:'موقف (Static)', target:'50S', exc:'صفراوي', dose:'25 مجم/كجم (استرشادي)', shift:'سقوتان 12–16 ساعة', reg:'خطر قاتل مع الأيونوفورات', immune:true },
+      { id:'sulf', ar:'سلفا + ترايميثوبريم', en:'Sulfadimidine+TMP', grp:'بليوروميوتيلين/سلفا', mode:'قاتل تآزري', target:'DHFR/PABA', exc:'كلوي', dose:'20+4 مجم/كجم (استرشادي)', shift:'تجنّب المحمضات وPABA والبياض', reg:'حذر على الكلى — احرص على الإدرار', immune:false },
+      { id:'dicl', ar:'ديكلازوريل', en:'Diclazuril', grp:'كوكسيديا', mode:'مضاد كوكسيديا', target:'أطوار الإيميريا', exc:'معوي', dose:'1 مجم/كجم (استرشادي)', shift:'دورة 48 ساعة حسب النشرة', reg:'مسجّل', immune:true },
+      { id:'tolt', ar:'تولترازوريل', en:'Toltrazuril', grp:'كوكسيديا', mode:'مضاد كوكسيديا', target:'أطوار الإيميريا', exc:'معوي', dose:'7 مجم/كجم (استرشادي)', shift:'يومين متتاليين (8 ساعات/يوم)', reg:'مسجّل', immune:true },
+      { id:'ampr', ar:'أمبروليوم', en:'Amprolium', grp:'كوكسيديا', mode:'مضاد كوكسيديا', target:'مضاد ثيامين', exc:'معوي', dose:'12.5–25 مجم/كجم (استرشادي)', shift:'افصل عن فيتامين ب1 والأموكسيسيلين', reg:'مسجّل', immune:true },
+      { id:'metr', ar:'ميترونيدازول', en:'Metronidazole', grp:'كوكسيديا', mode:'مضاد طفيليات', target:'DNA', exc:'كبدي/كلوي', dose:'20 مجم/كجم (استرشادي)', shift:'راجع صلاحية التسجيل', reg:'تحقق من السماحية المحلية', immune:false }
+    ],
+    supportive: [
+      { title:'1. منشطات المناعة', body:'تدعم كفاءة الاستجابة المناعية حول التحصينات والإجهاد. احذر من إعطاء الليكتين قبل وبعد التحصين الحي بـ 2–3 أيام.' },
+      { title:'2. مضادات السموم (5×1)', body:'تربط السموم الفطرية في العلف وتحمي الكبد والمناعة؛ تُفصل دائماً بسقوة مستقلة عن اللقاحات الحية والمضادات.' },
+      { title:'3. منشطات الكبد', body:'أساسية بعد العلاجات الثقيلة أو حالات السموم الفطرية وارتفاع الإجهاد التأكسدي، وتُعطى في سقوة منفصلة.' },
+      { title:'4. الغسيل الكلوي ومدرات البول', body:'ضرورية في حالات الجمبورو وIB الكلوي وبعد السلفا، وتُفصل عن الأدوية الكلوية واللقاحات الحية.' },
+      { title:'5. مذيبات البلغم والموسّعات', body:'مهمة مع إصابات الجهاز التنفسي والمايكوبلازما (CCRD) لتسهيل التنفس وتحسين وصول المضاد الحيوي.' }
+    ]
+  };
+
+  function renderPharmaKb(grp, q) {
+    const list = document.getElementById('pharma-kb-list');
+    if (!list) return;
+    const term = (q || '').trim().toLowerCase();
+    const rows = window.PHARMA_KB.actives.filter(a => {
+      if (grp && grp !== 'all' && a.grp !== grp) return false;
+      if (term && !((a.ar + ' ' + a.en + ' ' + a.grp + ' ' + a.reg).toLowerCase().includes(term))) return false;
+      return true;
+    });
+    if (!rows.length) {
+      list.innerHTML = '<div style="padding:12px;color:#64748b;text-align:center;">لا توجد نتائج مطابقة.</div>';
+      return;
+    }
+    list.innerHTML = rows.map(a => {
+      const badgeColor = a.banned ? '#b91c1c' : (a.mode.includes('قاتل') ? '#0f766e' : '#1d4ed8');
+      const bg = a.banned ? '#fef2f2' : '#f8fafc';
+      const bd = a.banned ? '#fca5a5' : '#cbd5e1';
+      return '<div style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:10px;padding:10px 12px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<strong style="font-size:.96rem;color:#0f172a;">' + a.ar + ' <span style="font-weight:400;color:#64748b;font-size:.82rem;">(' + a.en + ')</span></strong>' +
+          '<span style="font-size:.74rem;font-weight:700;color:#fff;background:' + badgeColor + ';padding:2px 8px;border-radius:999px;">' + a.mode + '</span>' +
+        '</div>' +
+        '<div style="font-size:.81rem;color:#334155;margin-top:5px;line-height:1.55;">' +
+          '<b>المجموعة:</b> ' + a.grp + ' · <b>الموقع:</b> ' + a.target + ' · <b>الإخراج:</b> ' + a.exc + '<br>' +
+          '<b>الجرعة الاسترشادية:</b> ' + a.dose + ' · <b>طريقة السقوة:</b> ' + a.shift + '<br>' +
+          '<b>تنبيه:</b> ' + a.reg +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderSupport() {
+    const box = document.getElementById('pharma-support-list');
+    if (!box) return;
+    box.innerHTML = window.PHARMA_KB.supportive.map(s =>
+      '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;">' +
+      '<strong style="color:#166534;font-size:.92rem;">' + s.title + '</strong>' +
+      '<div style="font-size:.82rem;color:#334155;margin-top:3px;line-height:1.55;">' + s.body + '</div></div>'
+    ).join('');
+  }
+
+  function hydrateDoseRef() {
+    const sel = document.getElementById('dose-ref-select');
+    if (!sel || sel.dataset.pharmaReady) return;
+    sel.dataset.pharmaReady = '1';
+    window.PHARMA_KB.actives.filter(a => !a.banned).forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = 'kb:' + a.id;
+      opt.textContent = a.ar + ' (' + a.en + ') — ' + a.dose;
+      opt.dataset.kbShift = a.shift;
+      opt.dataset.kbReg = a.reg;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', function () {
+      const note = document.getElementById('dose-ref-note');
+      const opt = sel.options[sel.selectedIndex];
+      if (!note) return;
+      if (opt && opt.value && opt.value.startsWith('kb:')) {
+        note.style.display = 'block';
+        note.style.background = '#eff6ff';
+        note.style.border = '1px solid #bfdbfe';
+        note.style.color = '#1e3a8a';
+        note.innerHTML = '<strong>مرجع استرشادي (راجع نشرة المنتج):</strong> طريقة السقوة المقترحة: ' + (opt.dataset.kbShift || '') + ' — ' + (opt.dataset.kbReg || '');
+      }
+    });
+  }
+
+  function hydrateMixSelectsFallback() {
+    ['vdb-cmp-a', 'vdb-cmp-b'].forEach((id, idx) => {
+      const sel = document.getElementById(id);
+      if (!sel || sel.options.length > 0 && !sel.querySelector('option[value=""]')) return;
+      // Add KB group if user has no saved commercial products yet
+      const hasKB = Array.from(sel.options).some(o => o.value.startsWith('kb:'));
+      if (!hasKB) {
+        const grp = document.createElement('optgroup');
+        grp.label = 'المواد الفعالة المرجعية (الـ 59 محاضرة)';
+        window.PHARMA_KB.actives.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = 'kb:' + a.id;
+          opt.textContent = a.ar + ' (' + a.en + ')' + (a.banned ? ' — محظور' : '');
+          grp.appendChild(opt);
+        });
+        sel.appendChild(grp);
+      }
+    });
+  }
+
+  let currentGrp = 'all';
+  document.addEventListener('DOMContentLoaded', function () {
+    renderPharmaKb('all', '');
+    renderSupport();
+    hydrateDoseRef();
+    hydrateMixSelectsFallback();
+
+    const search = document.getElementById('pharma-search');
+    if (search) search.addEventListener('input', () => renderPharmaKb(currentGrp, search.value));
+    document.querySelectorAll('.pharma-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentGrp = btn.getAttribute('data-pharma-grp') || 'all';
+        document.querySelectorAll('.pharma-filter-btn').forEach(b => {
+          b.classList.toggle('btn-primary', b === btn);
+          b.classList.toggle('btn-outline', b !== btn);
+        });
+        renderPharmaKb(currentGrp, search ? search.value : '');
+      });
+    });
+
+    // Enable instant mixing check on KB entries even before user adds commercial products
+    const checkBtn = document.getElementById('btn-vdb-check-mix');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', function (ev) {
+        const selA = document.getElementById('vdb-cmp-a');
+        const selB = document.getElementById('vdb-cmp-b');
+        if (!selA || !selB) return;
+        const va = selA.value || '', vb = selB.value || '';
+        if (!va.startsWith('kb:') && !vb.startsWith('kb:')) return;
+        const resolve = v => {
+          if (v.startsWith('kb:')) {
+            const x = window.PHARMA_KB.actives.find(i => 'kb:' + i.id === v);
+            return x ? { brandName: x.ar, activeIngredient: x.ar + ' ' + x.en, banned: !!x.banned } : null;
+          }
+          const db = (typeof state !== 'undefined' && Array.isArray(state.vetDrugsDb)) ? state.vetDrugsDb : [];
+          return db.find(d => String(d.id) === String(v)) || null;
+        };
+        const dA = resolve(va), dB = resolve(vb);
+        if (!dA || !dB || typeof evaluateDrugMix !== 'function') return;
+        ev.stopImmediatePropagation();
+        const r = evaluateDrugMix(dA, dB);
+        const colors = {
+          conflict: 'background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;',
+          caution:  'background:#fffbeb;border:1px solid #fcd34d;color:#92400e;',
+          compat:   'background:#f0fdf4;border:1px solid #86efac;color:#166534;',
+          unknown:  'background:#f8fafc;border:1px solid #cbd5e1;color:#334155;'
+        };
+        const box = document.getElementById('vdb-mix-result');
+        if (box) {
+          box.innerHTML = '<div style="margin-top:10px;padding:11px 12px;border-radius:10px;line-height:1.6;' + (colors[r.cls] || colors.unknown) + '">' +
+            '<div style="font-weight:800;font-size:.95rem;margin-bottom:4px;">' + r.title + '</div>' +
+            '<div style="font-size:.83rem;"><b>التقييم:</b> ' + r.conflict + '</div>' +
+            '<div style="font-size:.83rem;margin-top:3px;"><b>التوصية:</b> ' + r.separate + '</div>' +
+            '<div style="font-size:.76rem;opacity:.85;margin-top:5px;">' + r.ref + '</div>' +
+          '</div>';
+        }
+      }, true);
+    }
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  function calcFeedPrev() {
+    const d = parseFloat((document.getElementById('fp-dose') || {}).value);
+    const c = parseFloat((document.getElementById('fp-conc') || {}).value);
+    const out = document.getElementById('fp-out');
+    if (!out) return;
+    if (!(d > 0 && c > 0)) { out.textContent = '—'; return; }
+    const gPerTon = (d * 10000) / (c * 10);
+    out.textContent = 'المطلوب ≈ ' + gPerTon.toFixed(1) + ' جم / طن علف (معادلة استرشادية: الجرعة × 10,000 ÷ (التركيز% × 10) — راجع النشرة)';
+  }
+  function calcInj() {
+    const b = parseFloat((document.getElementById('inj-birds') || {}).value);
+    const mg = parseFloat((document.getElementById('inj-mg') || {}).value);
+    const c = parseFloat((document.getElementById('inj-conc') || {}).value);
+    const out = document.getElementById('inj-out');
+    if (!out) return;
+    if (!(b > 0 && mg > 0 && c > 0)) { out.textContent = '—'; return; }
+    const ml = (b * mg) / c;
+    out.textContent = 'إجمالي المحلول المطلوب ≈ ' + ml.toFixed(1) + ' مل (' + (ml / b).toFixed(3) + ' مل/طائر — راجع النشرة)';
+  }
+  function calcSpira() {
+    const iu = parseFloat((document.getElementById('sp-iu') || {}).value);
+    const mgEl = document.getElementById('sp-mg');
+    if (!mgEl) return;
+    mgEl.value = (iu > 0) ? (iu / 3000).toFixed(2) + ' مجم' : '';
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    ['fp-dose', 'fp-conc'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', calcFeedPrev); });
+    ['inj-birds', 'inj-mg', 'inj-conc'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', calcInj); });
+    const sp = document.getElementById('sp-iu');
+    if (sp) sp.addEventListener('input', calcSpira);
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  function setHealthTab(tab) {
+    const cases = document.getElementById('htab-cases');
+    const vax = document.getElementById('htab-vax');
+    if (cases) cases.hidden = (tab !== 'cases');
+    if (vax) vax.hidden = (tab !== 'vax');
+    document.querySelectorAll('.htab-btn').forEach(b => {
+      const active = b.getAttribute('data-htab') === tab;
+      b.classList.toggle('btn-primary', active);
+      b.classList.toggle('btn-outline', !active);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.htab-btn');
+    if (btn) {
+      setHealthTab(btn.getAttribute('data-htab'));
+      const home = document.getElementById('health-home');
+      if (home && btn.closest('#health-home')) home.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    if (e.target.closest('#btn-health-new-case')) {
+      setHealthTab('cases');
+      const d = document.getElementById('hr-form-details');
+      if (d) { d.open = true; d.scrollIntoView({behavior:'smooth',block:'start'}); }
+      return;
+    }
+    // Auto-open case form when user clicks edit on an existing case
+    if (e.target.closest('#hr-cases-list button') && e.target.closest('#hr-cases-list button').textContent.includes('تعديل')) {
+      setHealthTab('cases');
+      const d = document.getElementById('hr-form-details');
+      if (d) d.open = true;
+    }
   });
 })();
 </script>
