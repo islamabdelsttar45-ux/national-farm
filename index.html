@@ -2103,7 +2103,40 @@
     }
     .sync-auto-table th { background: #e2e8f0; color: #0f172a; font-weight: 700; }
 
-  </style>
+  
+    /* Medication center: compact mobile-first visual refresh */
+    #page-meds .card { border-radius:16px; border:1px solid #d9e5dc; box-shadow:0 5px 18px rgba(20,65,39,.055); }
+    #page-meds .card-title { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+    #vdb-card, #vdb-mix-card, #poultry-disease-library { background:linear-gradient(180deg,#fff 0%,#fbfdfb 100%); }
+    #vdb-card details > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; border-radius:11px; background:#edf7f0; }
+    #vdb-card details > summary::-webkit-details-marker { display:none; }
+    #vdb-card details > summary:after { content:'＋'; font-size:1.1rem; color:#166534; }
+    #vdb-card details[open] > summary:after { content:'−'; }
+    .vdb-item-card { border:1px solid #dbe7dd!important; border-radius:13px!important; padding:12px!important; margin:8px 0!important; background:#fff; box-shadow:0 2px 8px rgba(15,60,35,.04); line-height:1.65; }
+    .vdb-item-head { gap:8px; align-items:flex-start!important; flex-wrap:wrap; }
+    .vdb-item-name { font-size:.91rem!important; font-weight:850; color:#123d27; }
+    .vdb-tag { border-radius:20px!important; padding:3px 9px!important; }
+    #vdb-list { display:grid; grid-template-columns:1fr; gap:2px; }
+    #vdb-mix-card .dash-note, .poultry-ref-foot { border-radius:11px; background:#fff8e8; border:1px solid #f3dfad; padding:10px 12px; color:#76521a; font-size:.76rem; line-height:1.65; }
+    .poultry-ref-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .poultry-ref-eyebrow { font-size:.68rem; color:#16804a; font-weight:850; letter-spacing:.02em; }
+    .poultry-ref-sub { font-size:.75rem; color:#64748b; line-height:1.5; }
+    .poultry-ref-filters { display:flex; gap:6px; overflow-x:auto; padding:9px 0; scrollbar-width:thin; }
+    .poultry-filter { flex:0 0 auto; border:1px solid #cfe0d2; border-radius:20px; padding:7px 12px; background:#f6faf7; color:#315541; font:inherit; font-size:.74rem; font-weight:750; }
+    .poultry-filter.active { background:#166534; color:#fff; border-color:#166534; }
+    .poultry-disease-list { display:grid; gap:8px; }
+    .poultry-disease-item { border:1px solid #dce8df; border-radius:12px; background:#fff; overflow:hidden; }
+    .poultry-disease-item summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px; font-weight:850; color:#173d28; font-size:.84rem; }
+    .poultry-disease-item summary::-webkit-details-marker { display:none; }
+    .poultry-disease-item summary:after { content:'⌄'; color:#16804a; font-size:1.1rem; }
+    .poultry-disease-item[open] summary { background:#f0f7f2; border-bottom:1px solid #dce8df; }
+    .poultry-disease-content { padding:11px 12px; font-size:.77rem; line-height:1.75; color:#334155; }
+    .poultry-disease-content h4 { margin:9px 0 2px; color:#14532d; font-size:.78rem; }
+    .poultry-disease-content p { margin:2px 0 6px; }
+    .poultry-disease-content ul { margin:3px 0 7px; padding-right:18px; }
+    .poultry-disease-content .clinical-caution { background:#fff7ed; border-right:3px solid #d97706; padding:7px 9px; border-radius:7px; margin-top:8px; }
+    @media(min-width:760px) { #vdb-list { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:10px; } }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 (()=>{const K='national_farm_v1',OLD='yomia_tasmeen_v1',S=localStorage,set=Storage.prototype.setItem;
@@ -3148,34 +3181,15 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         </button>
 
         <div class="field" style="margin-bottom:10px;background:#f4faf7;border:1px solid #cce7d8;border-radius:10px;padding:10px;">
-          <label for="dose-ref-select" style="color:#0f6b47;font-weight:700;">مرجع سريع: الجرعة وفترة السحب</label>
+          <label for="dose-ref-select" style="color:#0f6b47;font-weight:700;">مرجع النشرة: لا تُعبّأ جرعة أو فترة سحب تلقائياً</label>
           <select id="dose-ref-select" style="margin-top:4px;">
-            <option value="">-- اختر مضاداً حيوياً للتعبئة التلقائية --</option>
-            <option value="20|3–7 أيام (غير مخصص للبياض)|normal">أموكسيسيلين (20 مجم/كجم | سحب: 3–7 أيام)</option>
-            <option value="20|3–7 أيام شرب / 21 يوماً حقن|normal">أمبيسيلين (20 مجم/كجم | سحب: 3–7 شرب، 21 حقن)</option>
-            <option value="50|1–3 أيام|normal">تايلوزين (50–100 مجم/كجم | سحب: 1–3 أيام)</option>
-            <option value="20|3 أيام|normal">إريثرومايسين (20–40 مجم/كجم | سحب: 3 أيام)</option>
-            <option value="40|3–7 أيام شرب / 14–21 حقن|normal">أوكسي تتراسيكلين (40–60 مجم/كجم | سحب: 3–7 شرب)</option>
-            <option value="15|راجع نشرة العبوة|normal">دوكسيسيكلين (15–20 مجم/كجم)</option>
-            <option value="20|3–7 أيام (غير مخصص للبياض)|normal">لينكومايسين (20 مجم/كجم | سحب: 3–7 أيام)</option>
-            <option value="50|5–7 أيام شرب / 15 يوماً حقن|normal">سبكتينوميسين (50–100 مجم/كجم | سحب: 5–7 شرب)</option>
-            <option value="25|5–7 أيام شرب (غير مخصص للبياض)|warn">أبرامايسين (25–50 شرب | تحذير كلى عند الحقن)</option>
-            <option value="0|رومي: 0 يوم — راجع نشرة الدجاج|normal">نيومايسين (راجع نشرة الدجاج — سحب الرومي: 0 يوم)</option>
-            <option value="0|لحم: 4 أيام شرب / 30 يوماً حقن | بيض: 0 شرب / 9 حقن|normal">ستربتومايسين (سحب: 4 شرب / 30 حقن)</option>
-            <option value="0|للكتكوت عمر يوم فقط — اللحم: 5 أسابيع|warn">جنتاميسين (عمر يوم فقط | سحب اللحم: 5 أسابيع)</option>
-            <option value="0|لا يُستخدم في الدواجن|danger">بنسلين G (لا يُستخدم في الدواجن)</option>
-            <option value="0|لا يُستخدم في الدواجن|danger">كلوكساسيلين (لا يُستخدم في الدواجن)</option>
-            <option value="2.5|راجع نشرة العبوة|normal">كولستين (2.5 مجم/كجم أو 75–100 ألف وحدة)</option>
-            <option value="20|راجع نشرة العبوة|normal">تلميكوزين (20–50 مجم/كجم)</option>
-            <option value="50|راجع نشرة العبوة|normal">سبايرامايسين (50–70 مجم/كجم | لا يُخلط مع لينكوسبكتين)</option>
-            <option value="10|محظور قانونياً في الدواجن — لا توجد فترة سحب معتمدة|danger">⚠️ إنروفلوكساسين (محظور في الدواجن حسب المرجع!)</option>
-            <option value="0|محظور قانونياً في الحيوانات المنتجة للغذاء|danger">⚠️ كلورامفينيكول (محظور قانونياً!)</option>
+            <option value="">لا توجد جرعة عامة معتمدة — أدخل جرعة نشرة المنتج المسجل يدوياً</option>
           </select>
           <div id="dose-ref-note" style="display:none;margin-top:6px;padding:7px 9px;border-radius:8px;font-size:13px;line-height:1.5;"></div>
         </div>
         <div class="field" style="margin-bottom:10px;">
           <label for="dose-product-name">اسم المنتج الدوائي</label>
-          <input type="text" id="dose-product-name" placeholder="مثال: أموكسي فيت 50%" />
+          <input type="text" id="dose-product-name" placeholder="أدخل الاسم التجاري والتركيز الفعلي من العبوة" />
         </div>
 
         <div id="dose-weight-panel">
@@ -3316,7 +3330,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         <div id="dose-validation-box" style="display:none;margin-top:9px;padding:8px 10px;border-radius:9px;font-size:0.79rem;line-height:1.5;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;"></div>
         <div id="dose-steps-box" style="margin-top:9px;padding:9px 11px;border-radius:9px;font-size:0.79rem;line-height:1.65;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b;"></div>
         <div class="dose-alert">
-          تنبيه مهم: راجع دائمًا تركيز العبوة ومدة السحب قبل البيع من نشرة الشركة أو الطبيب البيطري. لا تخلط مضادات متعارضة (مثل نارسين/سالينومايسين مع كلورامفينيكول أو إريثروميسين، أو مونينسين مع تيامولين).
+          تنبيه سلامة: الحاسبة أداة حساب فقط وليست وصفة علاجية. أدخل الجرعة وطريقة الإعطاء والتركيز وفترة السحب من نشرة المنتج المسجل للدجاج اللاحم. لا تستخدم جرعة مادة فعالة عامة بدل جرعة المستحضر، ولا تفترض أن الجرعة اليومية تُكرر في كل سقوة. لا تخلط منتجين دون توافق موثق.
         </div>
       </div>
     
@@ -3389,6 +3403,28 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         <div class="dash-note" style="margin-top:8px;">
           <strong>قاعدة سلامة إلزامية:</strong> عدم وجود معلومات عن التداخل الدوائي <strong>لا يعني أبداً أن الخلط آمن</strong>. لا تخلط أي منتجين في نفس التانك دون توافق موثّق في نشرة الشركة أو موافقة الطبيب البيطري.
         </div>
+      </div>
+
+      <!-- Evidence-based poultry disease reference -->
+      <div class="card poultry-reference-card" id="poultry-disease-library">
+        <div class="poultry-ref-head">
+          <div>
+            <div class="poultry-ref-eyebrow">مرجع علمي داخل التطبيق</div>
+            <h2 class="card-title" style="margin:2px 0 4px;">دليل الأمراض والتعامل معها</h2>
+            <div class="poultry-ref-sub">معلومات تشخيصية وعلاجية استرشادية — لا تستبدل الفحص أو نشرة المستحضر.</div>
+          </div>
+          <span class="badge" id="poultry-disease-count">10 أمراض</span>
+        </div>
+        <input type="search" id="poultry-disease-search" placeholder="ابحث باسم المرض أو المسبب أو العلامات..." aria-label="البحث في دليل الأمراض" />
+        <div class="poultry-ref-filters" role="group" aria-label="تصنيف الأمراض">
+          <button type="button" class="poultry-filter active" data-disease-filter="الكل">الكل</button>
+          <button type="button" class="poultry-filter" data-disease-filter="معوي">معوية</button>
+          <button type="button" class="poultry-filter" data-disease-filter="تنفسي">تنفسية</button>
+          <button type="button" class="poultry-filter" data-disease-filter="فيروسي">فيروسية</button>
+          <button type="button" class="poultry-filter" data-disease-filter="أخرى">أخرى</button>
+        </div>
+        <div id="poultry-disease-list" class="poultry-disease-list"></div>
+        <div class="poultry-ref-foot">قاعدة الجرعات: لا تُعرض جرعة عامة في هذا الدليل. الجرعة وفترة السحب تُؤخذان من نشرة المنتج التجاري المحدد، مع مراعاة التسجيل المحلي وطريق الإعطاء.</div>
       </div>
 </section>
 
@@ -8079,178 +8115,10 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       let vdbDraftLeaflet = '';
 
       // Starter entries grounded strictly in the app's verified reference PDFs
-      const VDB_DEFAULT_PRODUCTS = [
-        {
-          id: 'def_amox',
-          brandName: 'أموكسيسيلين (مرجع عام)',
-          activeIngredient: 'أموكسيسيلين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'مضاد حيوي واسع الطيف (بيتا-لاكتام) للالتهابات البكتيرية الحساسة حسب تشخيص الطبيب.',
-          labelDose: '20 مجم/كجم وزن حي',
-          duration: '3–5 أيام حسب النشرة',
-          withdrawal: '3–7 أيام (غير مخصص للبياض)',
-          interactions: 'تُراجع نشرة الشركة قبل الخلط مع مضادات موقفة لنمو البكتيريا (مثل التتراسيكلينات أو الماكروليدات) لاحتمال تعارض التأثير.',
-          contraindications: 'فرط الحساسية للبنسلينات؛ الدجاج البياض المنتج للبيض.',
-          warnings: 'يُحفظ المحلول طازجاً؛ يتحلل سريعاً في المياه عالية الحموضة أو القلوية.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_tylosin',
-          brandName: 'تايلوزين (مرجع عام)',
-          activeIngredient: 'تايلوزين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'المايكوبلازما وبعض الالتهابات التنفسية والبكتيرية الحساسة.',
-          labelDose: '50–100 مجم/كجم وزن حي',
-          duration: '3–5 أيام حسب النشرة',
-          withdrawal: '1–3 أيام',
-          interactions: 'يُفصل عن الكوليستين أو أي مستحضرات غير موثق توافقها كيميائياً؛ راجع نشرة الشركة.',
-          contraindications: 'فرط الحساسية للماكروليدات.',
-          warnings: 'يتطلب ذوباناً جيداً قبل الإضافة لخط المياه.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_oxytet',
-          brandName: 'أوكسي تتراسيكلين (مرجع عام)',
-          activeIngredient: 'أوكسي تتراسيكلين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'مضاد حيوي واسع الطيف (تتراسيكلين) حسب تشخيص الطبيب البيطري.',
-          labelDose: '40–60 مجم/كجم وزن حي',
-          duration: '3–5 أيام حسب النشرة',
-          withdrawal: '3–7 أيام شرب / 14–21 يوماً حقن',
-          interactions: 'يرتبط بأيونات الكالسيوم والماغنيسيوم والحديد (ترسّب وتراجع امتصاص). لا يُخلط مع محاليل الأملاح المعدنية أو الفيتامينات الغنية بالمعادن.',
-          contraindications: 'تجنب الاستخدام غير المبرر مع ضعف الكلى/الكبد أو مع عسر المياه الشديد.',
-          warnings: 'تُراجع ملوحة/عسر الماء (TDS) قبل السقوة.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_doxy',
-          brandName: 'دوكسيسيكلين (مرجع عام)',
-          activeIngredient: 'دوكسيسيكلين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'مجموعة التتراسيكلين للالتهابات التنفسية والبكتيرية الحساسة.',
-          labelDose: '15–20 مجم/كجم وزن حي',
-          duration: '3–5 أيام حسب النشرة',
-          withdrawal: 'راجع نشرة العبوة',
-          interactions: 'قد يتأثر بأيونات الكالسيوم والماغنيسيوم والمعادن ثنائية التكافؤ؛ لا يُخلط مع مركبات الأملاح أو البنسلينات دون توثيق.',
-          contraindications: 'راجع نشرة الشركة المصنعة.',
-          warnings: 'لا تخلطه بمطهرات أو أحماض قوية في نفس السقوة.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_linco',
-          brandName: 'لينكومايسين (مرجع عام)',
-          activeIngredient: 'لينكومايسين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'مجموعة اللينكوزاميدات لبعض الالتهابات المعوية والتنفسية.',
-          labelDose: '20 مجم/كجم وزن حي',
-          duration: 'حسب النشرة وتوجيه الطبيب',
-          withdrawal: '3–7 أيام (غير مخصص للبياض)',
-          interactions: 'يُحذّر من خلط اللينكوسبكتين مع السبايرامايسين (تعارض موثق في المرجع).',
-          contraindications: 'الدجاج البياض المنتج للبيض.',
-          warnings: 'يُفضّل الفصل الزمني عند استخدام أكثر من مضاد حيوي.',
-          sourceRef: 'مرجع التطبيق (حقنة_الفراخ_دكتور_جودة_2026_(9).pdf)'
-        },
-        {
-          id: 'def_spectino',
-          brandName: 'سبكتينوميسين (مرجع عام)',
-          activeIngredient: 'سبكتينوميسين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'مجموعة الأمينوسيكليتول للعدوى البكتيرية الحساسة.',
-          labelDose: '50–100 مجم/كجم وزن حي',
-          duration: 'حسب النشرة وتوجيه الطبيب',
-          withdrawal: '5–7 أيام شرب / 15 يوماً حقن',
-          interactions: 'مع اللينكومايسين يُشكّل تركيبة معروفة (لينكوسبكتين) عند التصنيع المعتمد؛ لكن لا يُخلط لينكوسبكتين مع سبايرامايسين.',
-          contraindications: 'راجع نشرة العبوة.',
-          warnings: 'راجع فترة السحب بدقة قبل البيع.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_spiramycin',
-          brandName: 'سبايرامايسين (مرجع عام)',
-          activeIngredient: 'سبايرامايسين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'ماكروليد للالتهابات التنفسية والمايكوبلازما.',
-          labelDose: '50–70 مجم/كجم وزن حي',
-          duration: 'حسب النشرة',
-          withdrawal: 'راجع نشرة العبوة',
-          interactions: 'تعارض موثق: لا يُخلط مع لينكوسبكتين (لينكومايسين + سبكتينوميسين).',
-          contraindications: 'يُمنع الخلط المباشر مع اللينكوسبكتين.',
-          warnings: 'يُفصل عن الماكرو/لينكوزاميدات الأخرى في سقوات مستقلة.',
-          sourceRef: 'مرجع التطبيق (حقنة_الفراخ_دكتور_جودة_2026_(9).pdf)'
-        },
-        {
-          id: 'def_colistin',
-          brandName: 'كولستين (مرجع عام)',
-          activeIngredient: 'كولستين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'مضاد بولي ميكسين للالتهابات المعوية سالبة الجرام (إي كولاي/سالمونيلا).',
-          labelDose: '2.5 مجم/كجم أو 75–100 ألف وحدة/كجم',
-          duration: '3–5 أيام حسب النشرة',
-          withdrawal: 'راجع نشرة العبوة',
-          interactions: 'يُراجع التوافق مع النيومايسين/الأمينوجليكوزيدات لتجنب إجهاد الكلى؛ تجنّب الخلط غير الموثّق.',
-          contraindications: 'الجرعات الزائدة أو الاستخدام المطول.',
-          warnings: 'حساس للتخزين السيئ؛ يُحضر طازجاً.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_neomycin',
-          brandName: 'نيومايسين (مرجع عام)',
-          activeIngredient: 'نيومايسين',
-          concentration: 'راجع عبوة الشركة',
-          manufacturer: 'مرجع علمي',
-          indications: 'أمينوجليكوزيد للالتهابات المعوية الموضعية.',
-          labelDose: '11–22 مجم/كجم وزن حي',
-          duration: '3–5 أيام حسب النشرة',
-          withdrawal: '4 أيام شرب / 30 يوماً حقن',
-          interactions: 'قد يزداد خطر التأثير الكلوي مع أمينوجليكوزيدات أخرى أو بولي ميكسينات دون إشراف بيطري.',
-          contraindications: 'مشاكل الكلى الحادة.',
-          warnings: 'الالتزام الصارم بفترة السحب خصوصاً في الحقن.',
-          sourceRef: 'مرجع التطبيق'
-        },
-        {
-          id: 'def_enro',
-          brandName: '⚠️ إنروفلوكساسين (محظور)',
-          activeIngredient: 'إنروفلوكساسين',
-          concentration: '—',
-          manufacturer: 'تنبيه تنظيمي',
-          indications: 'محظور الاستخدام في الدواجن وفق المرجع المعتمد بالتطبيق.',
-          labelDose: 'غير مسموح',
-          duration: 'غير مسموح',
-          withdrawal: 'محظور قانونياً في الدواجن — لا توجد فترة سحب معتمدة',
-          interactions: 'لا يُستخدم في التسمين.',
-          contraindications: 'محظور في الدواجن المنتجة للحوم/البيض وفق المرجع.',
-          warnings: 'ممنوع التداول/الخلط في الدواجن.',
-          banned: true,
-          sourceRef: 'Antibiotics فقرة سحب.pdf'
-        },
-        {
-          id: 'def_chlor',
-          brandName: '⚠️ كلورامفينيكول (محظور)',
-          activeIngredient: 'كلورامفينيكول',
-          concentration: '—',
-          manufacturer: 'تنبيه تنظيمي',
-          indications: 'محظور قانونياً في الحيوانات المنتجة للغذاء.',
-          labelDose: 'غير مسموح',
-          duration: 'غير مسموح',
-          withdrawal: 'محظور قانونياً في الحيوانات المنتجة للغذاء',
-          interactions: 'لا يُستخدم إطلاقاً.',
-          contraindications: 'محظور في جميع حيوانات وطيور الغذاء.',
-          warnings: 'مخاطر صحية جسيمة على المستهلك.',
-          banned: true,
-          sourceRef: 'Antibiotics فقرة سحب.pdf'
-        }
-      ];
+      const VDB_DEFAULT_PRODUCTS = [];
 
       function ensureVetDrugsDb() {
-        if (!Array.isArray(state.vetDrugsDb) || state.vetDrugsDb.length === 0) {
+        if (!Array.isArray(state.vetDrugsDb)) {
           state.vetDrugsDb = VDB_DEFAULT_PRODUCTS.map(function (p) { return Object.assign({}, p); });
         }
         return state.vetDrugsDb;
@@ -8260,90 +8128,34 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       function evaluateDrugMix(drugA, drugB) {
         const a = ((drugA.activeIngredient || '') + ' ' + (drugA.brandName || '')).toLowerCase();
         const b = ((drugB.activeIngredient || '') + ' ' + (drugB.brandName || '')).toLowerCase();
-        const has = function (txt, kw) { return txt.indexOf(kw) !== -1; };
-        const pairMatch = function (k1, k2) { return (has(a, k1) && has(b, k2)) || (has(a, k2) && has(b, k1)); };
-
-        if (drugA.banned || drugB.banned || has(a, 'إنروفلوكساسين') || has(b, 'إنروفلوكساسين') || has(a, 'كلورامفينيكول') || has(b, 'كلورامفينيكول')) {
-          return {
-            cls: 'conflict',
-            title: 'ممنوع الاستخدام / الخلط — منتج محظور',
-            conflict: 'نعم — أحد المنتجين أو كلاهما محظور قانونياً في الدواجن حسب المرجع.',
-            documentedCompat: 'لا يوجد — الاستخدام نفسه غير مسموح.',
-            chemRisk: 'غير مسموح بتقييم الخلط لمنتج محظور.',
-            separate: 'يُمنع استخدام المنتج المحظور تماماً.',
-            ref: 'Antibiotics فقرة سحب.pdf'
-          };
+        const has = (txt, terms) => terms.some(t => txt.includes(t));
+        const pair = (x, y) => (has(a, x) && has(b, y)) || (has(a, y) && has(b, x));
+        if (drugA.banned || drugB.banned) {
+          return {cls:'conflict',title:'تحذير تنظيمي — راجع حالة تسجيل المنتج',conflict:'أحد المنتجين موسوم داخل قاعدة البيانات بأنه غير مسموح؛ لا تستخدمه قبل التحقق من الجهة التنظيمية.',documentedCompat:'لا يُقيّم الخلط قبل حسم قانونية الاستخدام.',chemRisk:'غير applicable.',separate:'لا تستخدم المنتج الموسوم قبل التحقق من تسجيله للدواجن المنتجة للغذاء.',ref:'بيانات المنتج المحفوظة داخل التطبيق؛ يلزم التحقق من النشرة والجهة التنظيمية.'};
         }
-
-        if (pairMatch('سبايرامايسين', 'لينكو') || pairMatch('سبايرامايسين', 'سبكتينو')) {
-          return {
-            cls: 'conflict',
-            title: 'تعارض موثق — لا يُخلطان معاً',
-            conflict: 'نعم — يوجد تعارض موثق بين سبايرامايسين ولينكوسبكتين / لينكومايسين.',
-            documentedCompat: 'لا — غير متوافقين للخلط المباشر.',
-            chemRisk: 'احتمال تضاد دوائي وفقدان فعالية وتفاعل غير مرغوب في المحلول.',
-            separate: 'نعم — يلزم الفصل التام بين المنتجين وغسل خطوط المياه بين السقوات.',
-            ref: 'حقنة_الفراخ_دكتور_جودة_2026_(9).pdf'
-          };
+        if (pair(['تيامولين','tiamulin'], ['مونينسين','monensin','سالينومايسين','salinomycin','ناراسين','narasin'])) {
+          return {cls:'conflict',title:'تداخل سمي مهم — لا تستخدم بالتزامن',conflict:'التيامولين قد يسبب تداخلاً سُمياً مع بعض مضادات الكوكسيديا الأيونوفورية مثل Monensin وSalinomycin وNarasin.',documentedCompat:'غير متوافق وفق نشرات منتجات محددة.',chemRisk:'خطر سمية وتدهور حالة الطيور.',separate:'يُمنع الجمع، وتُراجع نشرة التيامولين والأيونوفور لتحديد فترة الفصل؛ بعض النشرات تحدد 7 أيام قبل/بعد ولا تُعمم المدة دون مراجعة المنتج.',ref:'نشرات منتجات Tiamulin وionophores المعتمدة — تختلف شروط وفترات الفصل باختلاف المنتج.'};
         }
-
-        if (pairMatch('أوكسي تتراسيكلين', 'أموكسيسيلين') || pairMatch('دوكسيسيكلين', 'أموكسيسيلين') || pairMatch('تتراسيكلين', 'بنسلين')) {
-          return {
-            cls: 'caution',
-            title: 'احتمال تعارض دوائي — يُفضّل الفصل',
-            conflict: 'محتمل — الجمع بين مضاد قاتل للبكتيريا (بيتا-لاكتام مثل الأموكسيسيلين) ومضاد موقف للنمو (تتراسيكلين/دوكسيسيكلين) قد يُضعف الكفاءة.',
-            documentedCompat: 'لا يوجد توافق موثّق للخلط في نفس السقوة.',
-            chemRisk: 'تفاوت درجة الحموضة (pH) المطلوبة لثبات كل مادة في مياه الشرب.',
-            separate: 'نعم — يُفضّل الفصل في سقوات منفصلة إلا بتوجيه صريح من الطبيب البيطري.',
-            ref: 'مبادئ التداخل الدوائي البيطري (Antibiotics فقرة سحب.pdf — يرجى مراجعة النشرة)'
-          };
+        if (pair(['أمبروليوم','amprolium'], ['فيتامين ب1','thiamine','vitamin b1','ثيامين'])) {
+          return {cls:'caution',title:'تضاد دوائي محتمل — تجنب التزامن غير المبرر',conflict:'Amprolium مضاد للثيامين؛ إعطاء Vitamin B1 بالتزامن قد يقلل فعاليته العلاجية.',documentedCompat:'لا يُنصح بالتزامن أثناء علاج الأمبروليوم إلا بتوجيه بيطري واضح.',chemRisk:'التداخل هنا دوائي/وظيفي وليس حكماً على صفاء المحلول.',separate:'افصل إعطاء B1 عن فترة علاج Amprolium وفق النشرة والطبيب البيطري.',ref:'نشرات Amprolium ومراجع التداخل مع Thiamine.'};
         }
-
-        if (pairMatch('أموكسيسيلين', 'تايلوزين') || pairMatch('أموكسيسيلين', 'سبايرامايسين')) {
-          return {
-            cls: 'caution',
-            title: 'احتمال تضاد أو تراجع ثبات — لا تخلط بدون مرجع',
-            conflict: 'محتمل — بيتا-لاكتام (قاتل للبكتيريا) مع ماكروليد (موقف للنمو) يُنصح بعدم خلطهما عشوائياً.',
-            documentedCompat: 'لا يوجد توافق موثق في المراجع المتوفرة بالتطبيق.',
-            chemRisk: 'احتمال تغير ذوبان أو ثبات المادة الفعالة تبعاً لدرجة حموضة الماء.',
-            separate: 'نعم — افصل السقوات وتأكد من نشرة الشركة المصنعة.',
-            ref: 'مبادئ التداخل الدوائي البيطري — راجع نشرة الشركة المصنعة'
-          };
+        if (pair(['دوكسيسيكلين','doxycycline','أوكسي تتراسيكلين','oxytetracycline','تتراسيكلين','tetracycline'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals'])) {
+          return {cls:'caution',title:'قد يقل الامتصاص — راجع النشرة والفاصل الزمني',conflict:'قد ترتبط التتراسيكلينات ببعض المعادن متعددة التكافؤ وينخفض امتصاصها.',documentedCompat:'لا يُفترض أن الجمع في ماء الشرب مناسب؛ يعتمد على المنتج والماء.',chemRisk:'تكوين معقدات قد تقلل التوافر الحيوي.',separate:'افصل عن المعادن/الإلكتروليتات وفق نشرة المنتج؛ الفاصل يختلف بين المنتجات.',ref:'نشرات مستحضرات Doxycycline/Tetracyclines.'};
         }
-
-        if (pairMatch('نيومايسين', 'كولستين')) {
-          return {
-            cls: 'caution',
-            title: 'تحذير إجهاد كلوي / يحتاج إشراف بيطري',
-            conflict: 'حذر — لا توجد بيانات كافية بالتطبيق تؤكد أمان الخلط في نفس التانك؛ وتحتاج الجرعة إشرافاً بيطرياً.',
-            documentedCompat: 'غير موثق بالتطبيق — راجع نشرة المنتج التجاري.',
-            chemRisk: 'احتمال ترسيب أو زيادة إجهاد الكلى عند التركيزات المرتفعة.',
-            separate: 'نعم يُفضّل الفصل إلا إذا كانت تركيبة تجارية معتمدة ومصنّعة مسبقاً.',
-            ref: 'Antibiotics فقرة سحب.pdf — راجع نشرة الشركة المصنعة'
-          };
+        if (pair(['إنروفلوكساسين','enrofloxacin'], ['كالسيوم','calcium','ماغنسيوم','magnesium','حديد','iron','ألومنيوم','aluminium','aluminum','معادن','minerals'])) {
+          return {cls:'caution',title:'قد يقل الامتصاص — راجع التسجيل والنشرة',conflict:'قد تؤثر المعادن متعددة التكافؤ في امتصاص بعض الفلوروكينولونات.',documentedCompat:'لا يُفترض التوافق دون نشرة المنتج.',chemRisk:'احتمال تكوين معقدات تقلل الامتصاص.',separate:'لا تستخدم المنتج إلا إذا كان مسجلاً ومسموحاً للدواجن في بلدك؛ اتبع النشرة بشأن المعادن.',ref:'نشرة المنتج والاشتراطات التنظيمية المحلية.'};
         }
-
-        if (pairMatch('لينكومايسين', 'سبكتينوميسين')) {
-          return {
-            cls: 'compat',
-            title: 'توافق تركيبي معروف في المستحضرات المعتمدة فقط',
-            conflict: 'لا يوجد تعارض معروف بين لينكومايسين وسبكتينوميسين ضمن النسب المعتمدة (مثل تركيبة لينكوسبكتين).',
-            documentedCompat: 'موجود كتركيبة تجارية معتمدة مسبقاً — لكن عند خلط عبوتين منفصلتين يجب الالتزام بنشرة الشركة.',
-            chemRisk: 'منخفض ضمن النسب المعتمدة، وقد يظهر ترسّب مع مياه شديدة العسر أو إضافات أخرى.',
-            separate: 'يُفضّل استخدام المستحضر التجاري الجاهز المعتمد أو مراجعة الطبيب البيطري قبل الخلط اليدوي.',
-            ref: 'مرجع التطبيق (حقنة_الفراخ_دكتور_جودة_2026_(9).pdf) — تأكد من نشرة الشركة'
-          };
+        if (pair(['حمض عضوي','أحماض عضوية','organic acid','organic acids'], ['لقاح حي','live vaccine','لقاحات حية'])) {
+          return {cls:'caution',title:'لا تخلط الأحماض العضوية مع اللقاح الحي',conflict:'قد تؤثر الحموضة في حيوية اللقاح.',documentedCompat:'لا يُعتمد الخلط في نفس ماء التحصين.',chemRisk:'انخفاض حيوية اللقاح أو كفاءة التحصين.',separate:'أوقف الأحماض ومطهرات المياه حول التحصين وفق تعليمات اللقاح والمنتج؛ لا تعتمد فاصلاً زمنياً موحداً.',ref:'تعليمات الشركة المنتجة للقاح وإرشادات جودة ماء التحصين.'};
         }
-
-        // DEFAULT: Strictly DO NOT assume no info = safe!
         return {
-          cls: 'unknown',
-          title: 'غير موثّق — عدم وجود معلومات لا يعني أن الخلط آمن',
-          conflict: 'غير معروف من قاعدة البيانات المحلية (لا يعني عدم وجود تعارض).',
-          documentedCompat: 'لا يوجد توافق موثّق بين هذين المنتجين داخل التطبيق.',
-          chemRisk: 'احتمال تداخل كيميائي، ترسيب، أو تغير في الـ pH وامتصاص الدواء غير مستبعد.',
-          separate: 'نعم — يُنصح بالفصل بين المنتجين في سقوات مستقلة وغسل الخطوط بالماء النقي حتى تثبت السلامة من نشرة الشركة أو الطبيب البيطري.',
-          ref: 'لا يوجد مرجع موثق لهذا المزيج — راجع نشرة الشركتين (' + (drugA.sourceRef || 'غير محدد') + ' / ' + (drugB.sourceRef || 'غير محدد') + ')'
+          cls:'unknown',
+          title:'غير موثق — لا تعتبر الخلط آمناً',
+          conflict:'لا توجد قاعدة موثقة كافية في بيانات المنتجين لتأكيد وجود تعارض أو نفيه.',
+          documentedCompat:'لا يوجد توافق موثق بين هذين المستحضرين تحديداً.',
+          chemRisk:'قد تختلف الذوبانية والثبات ودرجة الحموضة والتأثير داخل الطائر بحسب التركيب والماء والتركيز.',
+          separate:'الأكثر أماناً عدم الخلط في نفس الخزان أو السقوة حتى تتوفر نشرة موثقة أو موافقة بيطرية على المنتجين المحددين.',
+          ref:'نشرة كل منتج تجاري على حدة؛ غياب البيانات لا يثبت الأمان.'
         };
       }
 
@@ -13883,5 +13695,44 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       </div>
     </div>
   </div>
+
+<script>
+(function () {
+  'use strict';
+  const diseases = [
+    {name:'الكوكسيديا — Coccidiosis',cat:'معوي',cause:'طفيليات Eimeria؛ يختلف النوع ومكان الإصابة.',signs:'إسهال قد يكون مدمماً أو مخاطياً أو دون دم واضح، خمول وتفاوت نمو.',lesions:'آفات معوية تختلف حسب النوع؛ إصابة الأعورين شائعة مع E. tenella، وقد تصاب أجزاء أخرى مع أنواع مختلفة.',diagnosis:'تشريح الأمعاء وتحديد موضع الآفة وشدتها، مع فحص الأكياس البيضية وربط النتائج بالعمر والأعراض. وجود الأكياس وحده لا يثبت أنها سبب المرض.',treatment:'مضاد كوكسيديا مناسب مثل Toltrazuril أو Amprolium فقط وفق نشرة المنتج المسجل وتركيزه وطريق إعطائه وفترة السحب. لا توجد جرعة عامة موحدة.',support:'تصحيح الجفاف ومراجعة الفرشة والعلف وبرنامج الوقاية من الكوكسيديا.',caution:'غياب الدم لا ينفي الكوكسيديا. قد تهيئ الإصابة لالتهاب الأمعاء النخري.',ref:'MSD Veterinary Manual — Coccidiosis in Poultry.'},
+    {name:'التهاب الأمعاء النخري — Necrotic Enteritis',cat:'معوي',cause:'فرط نمو Clostridium perfringens وإنتاج السموم، مع عوامل مهيئة مثل الكوكسيديا وتلف الغشاء المخاطي.',signs:'خمول، انخفاض أداء، وقد يرتفع النفوق في الحالات الحادة.',lesions:'نخر والتصاق غشاء أو طبقة بنية/مصفرّة على مخاطية الأمعاء الدقيقة؛ تختلف شدة الآفات.',diagnosis:'تقييم الآفات المعوية، فحص مسحات وصبغة جرام، وقد يلزم عزل من الآفة. وجود C. perfringens في محتويات الأمعاء وحده لا يؤكد المرض.',treatment:'اختيار مضاد مناسب بعد تقييم الحالة والتشخيص والحساسية واللوائح. لا تعتمد جرعات Bacitracin أو Lincomycin العامة دون نشرة المنتج.',support:'معالجة الكوكسيديا والعوامل الغذائية والفرشة والمياه؛ البروبيوتك أو الأحماض ليست بديلاً عن علاج الحالة الحادة.',caution:'الإسهال البني أو الانتفاخ وحدهما لا يكفيان لتشخيص الكلوستريديا.',ref:'MSD Veterinary Manual — Necrotic Enteritis in Poultry.'},
+    {name:'المايكوبلازما / CRD — Mycoplasmosis',cat:'تنفسي',cause:'Mycoplasma gallisepticum وMycoplasma synoviae.',signs:'عطس وخنفرة وأصوات تنفسية وإفرازات؛ وقد تظهر إصابة جيوب أو مفاصل حسب النوع والحالة.',lesions:'التهاب أكياس هوائية وقد تزداد الآفات مع عدوى بكتيرية ثانوية.',diagnosis:'PCR أو عزل من عينات مناسبة؛ الاختبارات المصلية تفيد في المتابعة ولا تثبت وحدها سبب الحالة الحالية.',treatment:'قد تقلل أدوية مثل Tylosin أو Doxycycline الأعراض وفق النشرة والحساسية، لكنها لا تضمن استئصال المايكوبلازما. لا يُفترض أن الجمع بينهما ضروري.',support:'تحسين التهوية وتقليل الغبار والأمونيا والازدحام، ومراجعة العدوى المصاحبة.',caution:'الخنفرة وحدها لا تثبت المايكوبلازما؛ يجب التفريق عن IB وND وORT وE. coli.',ref:'MSD Veterinary Manual — Mycoplasma gallisepticum Infection.'},
+    {name:'عدوى الإشريكية القولونية — Colibacillosis',cat:'تنفسي',cause:'سلالات ممرضة من Escherichia coli (APEC)، وقد تكون عدوى أولية أو ثانوية.',signs:'تراجع الأداء والخمول وأعراض تنفسية أو تسمم دموي حسب الصورة المرضية.',lesions:'التهاب أكياس هوائية، التهاب تامور أو محفظة كبد ليفي/متجبن، وقد تظهر إصابات جهازية.',diagnosis:'عزل من آفات مناسبة مثل القلب أو الكبد أو نخاع العظم، مع اختبار حساسية. وجود E. coli بالأمعاء لا يؤكد المرض.',treatment:'اختيار العلاج وفق الحساسية والنشرة المحلية. لا يُستخدم Colistin تلقائياً لمجرد الاشتباه في E. coli.',support:'معالجة العوامل المهيئة مثل العدوى التنفسية وسوء الهواء والنظافة والأمن الحيوي.',caution:'منشطات الكبد أو غسيل الكلى ليست علاجاً مباشراً لعدوى E. coli.',ref:'MSD Veterinary Manual — Colibacillosis in Poultry.'},
+    {name:'السالمونيلا — Salmonellosis',cat:'معوي',cause:'أنواع وأنماط مصلية مختلفة من Salmonella؛ يجب تحديد النوع عند الإمكان.',signs:'قد تشمل إسهالاً وخمولاً وضعف نمو، وقد تكون بعض الإصابات دون علامات واضحة.',lesions:'قد تظهر تغيرات في الكبد والطحال، لكنها ليست تشخيصية بمفردها.',diagnosis:'عزل بكتيري وتحديد النمط المصلي أو PCR وفق الحالة، مع تقييم مصدر العدوى.',treatment:'لا يعتمد مضاد حيوي تلقائياً قبل التشخيص وتقييم الحساسية واللوائح؛ العلاج لا يضمن إنهاء حمل الميكروب أو طرحه.',support:'الأمن الحيوي، مكافحة القوارض والحشرات، نظافة المياه والعلف ومنع التلوث.',caution:'الأحماض العضوية ليست علاجاً مضموناً للقضاء على السالمونيلا داخل الطائر.',ref:'MSD Veterinary Manual — Salmonellosis in Poultry.'},
+    {name:'النيوكاسل — Newcastle Disease (ND)',cat:'فيروسي',cause:'Avian orthoavulavirus 1.',signs:'أعراض تنفسية أو عصبية أو هضمية، تختلف حسب العترة والمناعة.',lesions:'قد تظهر نزوفات أو تغيرات بالجهاز الهضمي والتنفس، لكنها ليست كافية للتأكيد.',diagnosis:'RT-PCR وفحوص معملية مناسبة وتأكيد تشخيصي وفق الجهات المختصة.',treatment:'لا يوجد مضاد حيوي يعالج الفيروس. تعالج العدوى البكتيرية الثانوية فقط إذا كانت مبررة.',support:'عزل ومكافحة حسب اللوائح، تقليل الإجهاد وتوفير المياه ومراقبة النفوق.',caution:'الأعراض وحدها لا تؤكد النيوكاسل؛ اتبع متطلبات الإبلاغ والمكافحة المحلية.',ref:'MSD Veterinary Manual — Newcastle Disease in Poultry.'},
+    {name:'التهاب الشعب الهوائية المعدي — Infectious Bronchitis (IB)',cat:'فيروسي',cause:'فيروس IBV من فيروسات كورونا الخاصة بالدجاج.',signs:'عطس وخنفرة وسعال وأصوات تنفسية؛ بعض العترات قد تؤثر في الكلى.',lesions:'مخاط والتهاب بالقصبة، وقد تظهر كلى متضخمة وترسبات يورات مع العترات الكلوية.',diagnosis:'RT-PCR من عينات مناسبة، وتحديد العترة عند الحاجة؛ لا تكفي الأعراض أو الأجسام المضادة وحدها لتأكيد الحالة الحالية.',treatment:'لا يوجد مضاد حيوي يعالج IBV؛ المضاد فقط لعدوى بكتيرية ثانوية مبررة.',support:'مياه متاحة باستمرار وضبط الحرارة والتهوية ومتابعة حالة الكلى وبرنامج التحصين.',caution:'تضخم الكلى لا يعني تلقائياً IB؛ يلزم التفريق عن الجفاف والسموم وأسباب أخرى.',ref:'MSD Veterinary Manual — Infectious Bronchitis in Poultry.'},
+    {name:'الجمبورو — Infectious Bursal Disease (IBD)',cat:'فيروسي',cause:'Infectious bursal disease virus (IBDV).',signs:'خمول وريش منفوش وانخفاض استهلاك العلف، وقد يرتفع النفوق حسب العترة والعمر والمناعة.',lesions:'تضخم الجراب في بعض المراحل ثم ضمور وتلف نسيجي واستنزاف الخلايا الليمفاوية.',diagnosis:'فحص الجراب والتقييم النسيجي عند الحاجة وRT-PCR؛ الأجسام المضادة تساعد في تقييم المناعة ولا تثبت وحدها الإصابة الحالية.',treatment:'لا يوجد علاج نوعي يقضي على الفيروس؛ المضادات فقط لعدوى بكتيرية ثانوية مبررة.',support:'تقليل الإجهاد وتوفير المياه ومتابعة العدوى الثانوية ومراجعة توقيت التحصين والمناعة الأمية.',caution:'لا يُدرج Levamisole كعلاج للجمبورو أو رافع مناعة عام دون استطباب ونشرة موثقين.',ref:'MSD Veterinary Manual — Infectious Bursal Disease in Poultry.'},
+    {name:'السموم الفطرية — Mycotoxicosis',cat:'أخرى',cause:'سموم فطرية مثل Aflatoxins وOchratoxins وFumonisins وTrichothecenes.',signs:'تراجع النمو ومعامل التحويل وضعف المناعة، وقد تتأثر أعضاء مختلفة حسب السم والجرعة.',lesions:'تغيرات كبدية أو كلوية أو هضمية محتملة، لكنها غير نوعية.',diagnosis:'عينة علف ممثلة وتحليل السموم وتقييم التخزين ومراجعة التشريح والفحوص لاستبعاد أسباب أخرى.',treatment:'إزالة أو استبدال العلف الملوث، واختيار رابط مناسب للسم المحدد؛ لا يوجد رابط واحد يضمن التعامل مع جميع السموم.',support:'تحسين التخزين وجودة العلف ومراجعة القيمة الغذائية والعدوى المصاحبة.',caution:'لا تشخص السموم من تضخم الكبد أو الكلى وحده، والأحماض العضوية ليست بديلاً عن إزالة مصدر السم.',ref:'MSD Veterinary Manual — Mycotoxicoses in Poultry.'},
+    {name:'الاعتلال الكلوي والنقرس — Renal Disorders / Gout',cat:'أخرى',cause:'أسباب متعددة: الجفاف، بعض عترات IB، السموم، بعض الأدوية، اضطرابات التغذية والأملاح وغيرها.',signs:'قد تتغير المياه والزرق والأداء؛ لا توجد علامة منفردة تشخص السبب.',lesions:'تضخم الكلى أو ترسب يورات بيضاء في الكلى والحالبين أو تجاويف الجسم.',diagnosis:'فحص الكلى والحالبين وتجويف الجسم والتمييز بين اليورات والترسبات الأخرى، ومراجعة المياه والعلف والأدوية والتحصينات.',treatment:'علاج السبب الأساسي وتصحيح الجفاف وضمان وصول الطيور للمياه. لا تستخدم مدرات أو غسيل كلى تلقائياً.',support:'مراجعة جودة المياه والأملاح والعليقة والأدوية السابقة ومتابعة استهلاك المياه والنفوق.',caution:'اليورات لا تثبت التسمم الفطري؛ Potassium citrate أو Ammonium chloride لا يُستخدمان دون تقييم التركيب والحالة.',ref:'MSD Veterinary Manual — Gout in Poultry and Mycotoxicoses.'}
+  ];
+  const root = document.getElementById('poultry-disease-list');
+  const search = document.getElementById('poultry-disease-search');
+  const filters = Array.from(document.querySelectorAll('[data-disease-filter]'));
+  if (!root || !search) return;
+  let active = 'الكل';
+  const esc = v => String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render() {
+    const q = search.value.trim().toLocaleLowerCase('ar');
+    const rows = diseases.filter(d => (active === 'الكل' || d.cat === active) && (!q || Object.values(d).join(' ').toLocaleLowerCase('ar').includes(q)));
+    root.innerHTML = rows.length ? rows.map((d,i) => `<details class="poultry-disease-item"><summary><span>${esc(d.name)}</span><small>${esc(d.cat)}</small></summary><div class="poultry-disease-content"><h4>المسبب</h4><p>${esc(d.cause)}</p><h4>العلامات المحتملة</h4><p>${esc(d.signs)}</p><h4>الآفات</h4><p>${esc(d.lesions)}</p><h4>التشخيص</h4><p>${esc(d.diagnosis)}</p><h4>العلاج الموجه</h4><p>${esc(d.treatment)}</p><h4>الدعم والرعاية</h4><p>${esc(d.support)}</p><div class="clinical-caution"><strong>تنبيه مهني:</strong> ${esc(d.caution)}</div><p style="font-size:.7rem;color:#64748b;margin-top:8px;"><strong>مرجع:</strong> ${esc(d.ref)}</p></div></details>`).join('') : '<div style="padding:14px;text-align:center;color:#64748b;font-size:.8rem;">لا توجد نتائج مطابقة.</div>';
+    const count = document.getElementById('poultry-disease-count');
+    if (count) count.textContent = rows.length + ' نتيجة';
+  }
+  search.addEventListener('input', render);
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    active = btn.dataset.diseaseFilter;
+    filters.forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  }));
+  render();
+})();
+</script>
+
 </body>
 </html>
