@@ -2206,9 +2206,9 @@ const NAV=[
   '.wk-share-btn','.wk-dl-btn',
   '#btn-hr-dl-case','#btn-hr-share-case','#btn-hr-close-cmp','#btn-hr-img-close',
   '#btn-export-backup',
-  'summary'
+  'summary','#nf-h .nf-ok','#nf-h .nf-dx','#nf-leaf summary'
 ].join(',');
-const SAFE_FIELDS='#pharma-search,#poultry-disease-search,#vdb-cmp-a,#vdb-cmp-b,#hr-search,#hr-filter-house,#nf input';
+const SAFE_FIELDS='#pharma-search,#poultry-disease-search,#vdb-cmp-a,#vdb-cmp-b,#hr-search,#hr-filter-house,#nf input,#nf-h .nf-dx';
 function lock(){const s=document.createElement('style');s.textContent='main input,main select,main textarea{pointer-events:none;opacity:.85} #pharma-search,#poultry-disease-search,#vdb-cmp-a,#vdb-cmp-b,#hr-search,#hr-filter-house{pointer-events:auto!important;opacity:1!important}';document.head.append(s);
  for(const ev of['click','submit'])document.addEventListener(ev,e=>{const b=e.target.closest('button,input,label,select,textarea,form');if(b&&!b.closest(NAV)){e.preventDefault();e.stopImmediatePropagation()}},true);
  document.addEventListener('focusin',e=>{if(e.target.matches('main input,main textarea,main select')&&!e.target.matches(SAFE_FIELDS))e.target.blur()})}
@@ -2218,7 +2218,7 @@ addEventListener('DOMContentLoaded',async()=>{
  o.querySelectorAll('input,button').forEach(i=>i.style.cssText='display:block;width:100%;max-width:340px;margin:8px auto;padding:12px;font:inherit;border-radius:10px;border:1px solid #9fb29c');
  document.body.append(o);const msg=t=>el('nfm').textContent=t;
  if(!window.supabase){if(S.getItem('nf_role')){o.remove();if(S.getItem('nf_role')!=='admin')lock();else touchOn();status('بدون اتصال')}else msg('يلزم الاتصال بالإنترنت');return}
- db=supabase.createClient('https://djszcosjrytmmgazgvys.supabase.co','sb_publishable_uF8wYBEGTdthudy1roAoTg_kuW9zkQH');
+ db=supabase.createClient('https://djszcosjrytmmgazgvys.supabase.co','sb_publishable_uF8wYBEGTdthudy1roAoTg_kuW9zkQH');window.nfDb=db;
  async function enter(){const{data:{session}}=await db.auth.getSession();if(!session){msg('');return}
   const p=await db.from('profiles').select('role').eq('id',session.user.id).single();
   const role=p.data?.role||S.getItem('nf_role')||'viewer';admin=role==='admin';put('nf_role',role);
@@ -2235,6 +2235,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 .mix-picker-wrap{position:relative}.mix-picker-list{position:relative;z-index:20;max-height:230px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin-top:4px;box-shadow:0 8px 22px rgba(15,23,42,.12)}
 .mix-picker-option{display:block;width:100%;text-align:right;padding:9px 11px;border:0;border-bottom:1px solid #eef2f7;background:#fff;color:#0f172a;font:inherit;cursor:pointer}.mix-picker-option:last-child{border-bottom:0}.mix-picker-option:active,.mix-picker-option:hover{background:#eff6ff}.mix-picker-option small{display:block;color:#64748b;font-size:.76rem;margin-top:2px}.mix-product-info{font-size:.78rem;line-height:1.6;color:#334155;margin-top:5px;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;display:none}.mix-product-info.show{display:block}
 </style>
+<style>[data-tab="vet"],#page-vet,#dash-go-vet,[data-tab="env"],#page-env,#finance-unit-card,.field:has(#eoc-price-kg){display:none!important}</style>
 </head>
 <body>
   <header class="app-header">
@@ -4807,7 +4808,7 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
         if (tab === 'env' && window.syncAllFromDaily) window.syncAllFromDaily();
         if (tab === 'env') renderEnvTab();
         if (tab === 'summary' && window.syncAllFromDaily) window.syncAllFromDaily();
-        if (tab === 'summary') renderSummaryTab();
+        if (tab === 'summary' && window.renderSummaryTab) window.renderSummaryTab();
         if (tab === 'summary' && window.renderReportsModule) window.renderReportsModule();
         if (tab === 'summary' && window.renderFinanceModule) window.renderFinanceModule();
         if (tab === 'vet') renderVetTab();
@@ -9565,7 +9566,6 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 
       // -------------------- Init --------------------
       bindSetupInputs();
-      bindMedicineInventory();
       bindDailyInputs();
       bindVetEvents();
       updateHeader();
@@ -10283,7 +10283,25 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
       window.renderAccumTab = renderAccumTab;
       window.renderMedsTab = renderMedsTab;
       setTimeout(function () { try { renderAccumTab(); renderMedsTab(); if (window.syncAllFromDaily) window.syncAllFromDaily(); } catch (e) {} }, 0);
-      function renderSummaryTab() {
+      
+      setTimeout(function () {
+        window.renderSummaryTab = function () { renderSummaryTab(); nfFinal(); };
+        bindMedicineInventory();
+      }, 0);
+      function nfFinal() {
+        const a = computeCycleAggregates(), page = document.getElementById('page-summary');
+        let c = document.getElementById('nf-final');
+        if (!c) { c = document.createElement('div'); c.className = 'card'; c.id = 'nf-final'; page.prepend(c); }
+        const w = num(state.setup.finalSoldWeightKg) || a.legacySoldWeightKg;
+        const meds = Object.keys(a.medStats).filter(function (k) { return a.medStats[k].outG > 0; })
+          .map(function (k) { return '<tr><td>' + k.replace(/</g, '&lt;') + '</td><td>' + fmtDec(a.medStats[k].outG / 1000, 3) + ' كجم</td></tr>'; }).join('');
+        const rows = [['وزن البيع النهائي', fmtDec(w, 1) + ' كجم'], ['الفراخ المباعة', fmtInt(a.totalSold)], ['السردة', fmtInt(a.totalCull)],
+          ['النافق', fmtInt(a.totalMort)], ['العلف المستهلك', fmtDec(a.totalFeedConsKg / 1000, 2) + ' طن'], ['السولار المستهلك', fmtDec(a.totalSolarOut, 0) + ' لتر']];
+        c.innerHTML = '<h2 class="card-title">خلاصة الدورة النهائية</h2><table style="width:100%">' +
+          rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '</b></td></tr>'; }).join('') +
+          '</table><h3>الأدوية المصروفة</h3><table style="width:100%">' + (meds || '<tr><td>لا يوجد</td></tr>') + '</table>';
+      }
+function renderSummaryTab() {
         const agg = (typeof computeCycleAggregates === 'function') ? computeCycleAggregates() : (window.computeCycleAggregates ? window.computeCycleAggregates() : null);
         const badge = document.getElementById('sum-day-badge');
         if (badge) badge.textContent = 'حتى اليوم ' + agg.maxDay;
@@ -14389,5 +14407,33 @@ function touchOn(){for(const ev of['pointerdown','input'])document.addEventListe
 })();
 </script>
 
+<style>#page-health>*:not(#nf-h){display:none!important}#nf-h .nf-dx{pointer-events:auto!important;opacity:1!important;width:100%}#nf-h img{max-width:100%;max-height:180px;border-radius:10px}#nf-h img.big{max-height:none}#nf-h label.s{display:inline-block;margin:4px;padding:6px 10px;border:1px solid #cfe0d2;border-radius:20px}</style>
+<script>
+(()=>{const SY=['أصوات تنفسية','إفرازات أنف/عين','تورم الوجه','لهاث','إسهال مدمم','إسهال أبيض مائي','إسهال أخضر','خمول وانتفاش','أعراض عصبية','نفوق مفاجئ'];
+const D=[['أمراض تنفسية مزمنة (ميكوبلازما)',[0,1],'تايلوزين|تيلميكوزين|دوكسي|tylo|tilmi|doxy'],['كولاي (E. coli)',[0,7,5],'فلورفينيكول|كوليستين|florf|colist'],['كوكسيديا',[4,7],'أمبروليوم|تولترازوريل|ديكلازوريل|سلفاكلوزين|فيتامين ك|ampro|toltra|diclaz|clozin|vit.?k'],['جمبورو (فيروسي: علاج داعم)',[5,7,9],'فيتامين سي|فيتامين ك|غسيل|vit.?c|vit.?k'],['التهاب شعبي IB (فيروسي: علاج داعم)',[0,1,5],'غسيل|مذيب|برومهكسين|bromhex|فيتامين'],['نيوكاسل (اشتباه: أبلغ الجهات المختصة)',[0,6,8],'فيتامين|vitamin'],['إنفلونزا الطيور (اشتباه خطير: لا علاج دوائي، أبلغ الجهات المختصة)',[2,9,7],''],['إجهاد حراري',[3],'فيتامين سي|أملاح|بيتين|vit.?c|electro|betaine']];
+const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let photos=[],leaf={};
+const active=n=>{const l=String(leaf[n]||'').split('\n'),i=l.findIndex(x=>/المادة الفعالة|active/i.test(x));return i<0?'':l[i]+' '+(l[i].split(':')[1]?.trim()?'':l[i+1]||'')};
+function stock(){const out=new Set();(function walk(o,k,inMed){if(!o||typeof o!=='object')return;const m=inMed||/med|pharm|inventory|vdb/i.test(k);if(m&&typeof o.name==='string'&&o.name.trim())out.add(o.name.trim());for(const x in o)walk(o[x],x,m)})(JSON.parse(localStorage.getItem('national_farm_v1')||'{}'),'',false);return[...out]}
+function suggest(ix){const names=stock();return D.map(d=>({d,n:d[1].filter(i=>ix.includes(i)).length})).filter(x=>x.n>=Math.min(2,x.d[1].length)||x.d[1][0]===2&&ix.includes(2)).sort((a,b)=>b.n-a.n).slice(0,3).map(({d})=>{const m=d[2]?names.filter(n=>new RegExp(d[2],'i').test(n+' '+active(n))):[];return '<p><b>'+d[0]+'</b><br>'+(d[2]?'من المخزن: '+(m.map(esc).join('، ')||'لا يوجد صنف مطابق'):'لا توجد أدوية مقترحة')+'</p>'}).join('')||(ix.length?'<p>لا يوجد اقتراح لهذه الأعراض.</p>':'')}
+async function leaves(){if(!window.nfDb)return;const{data,error}=await nfDb.from('leaflets').select('*');if(error)return;leaf=Object.fromEntries(data.map(r=>[r.name,r.body]));
+ const admin=localStorage.getItem('nf_role')==='admin',box=$('nf-leaf');box.innerHTML='<h2 class="card-title">نشرات الأدوية</h2>'+(stock().map((n,i)=>`<details><summary>${esc(n)} ${leaf[n]?'✅':''}</summary><textarea class="nf-lt" rows="8" style="width:100%" ${admin?'':'readonly'} placeholder="الصق النشرة هنا">${esc(leaf[n])}</textarea>${admin?`<button type="button" class="btn btn-primary" data-leaf="${esc(n)}">حفظ النشرة</button>`:''}</details>`).join('')||'<p>أضف الدوا في المخزن أولاً</p>')}
+async function list(){const box=$('nf-list');if(!window.nfDb)return;const{data,error}=await nfDb.from('health_cases').select('*').order('created_at',{ascending:false}).limit(30);
+ if(error){box.textContent='تعذر تحميل الحالات: '+error.message;return}const admin=localStorage.getItem('nf_role')==='admin';
+ box.innerHTML=data.map(c=>{const ix=c.symptoms.map(s=>SY.indexOf(s));return `<div class="card"><b>عنبر ${esc(c.house)} — ${new Date(c.created_at).toLocaleDateString('ar-EG')}</b><p>${c.symptoms.map(esc).join('، ')}</p><p>${esc(c.note)}</p>${(c.photos||[]).filter(x=>/^data:image\//.test(x)).map(x=>`<img src="${esc(x)}" onclick="this.classList.toggle('big')"> `).join('')}<h3>المرض المحتمل المقترح</h3>${suggest(ix)}<textarea class="nf-dx" id="dx${c.id}" placeholder="المرض المحتمل">${esc(c.dx)}</textarea><button type="button" class="btn btn-primary nf-ok" data-dx="${c.id}">حفظ المرض المحتمل</button> ${admin?`<button type="button" class="btn" data-del="${c.id}">حذف</button>`:''}</div>`}).join('')||'لا توجد حالات';}
+addEventListener('DOMContentLoaded',()=>{const p=$('page-health'),w=document.createElement('div');w.id='nf-h';
+ w.innerHTML=`<div class="card" id="nf-new"><h2 class="card-title">حالة صحية جديدة</h2><select id="nf-house"><option>1</option><option>2</option><option>3</option><option>4</option></select> العنبر<div>${SY.map((s,i)=>`<label class="s"><input type="checkbox" value="${i}"> ${s}</label>`).join('')}</div><input id="nf-other" placeholder="عرض آخر" style="width:100%"><textarea id="nf-note" placeholder="وصف إضافي أو ملاحظات التشريح أو الزرق" style="width:100%"></textarea><p>الصور: <input type="file" id="nf-file" accept="image/*" multiple></p><div id="nf-count"></div><div id="nf-sug"></div><button type="button" class="btn btn-primary" id="nf-add">حفظ الحالة</button></div><div id="nf-list"></div>`;p.appendChild(w);const lc=document.createElement('div');lc.className='card';lc.id='nf-leaf';$('page-meds').appendChild(lc);
+ lc.addEventListener('click',async e=>{const n=e.target.dataset.leaf;if(!n)return;const{error}=await nfDb.from('leaflets').upsert({name:n,body:e.target.previousElementSibling.value});if(error)return alert('لم تُحفظ: '+error.message);alert('تم حفظ النشرة ✅');leaves()});
+ const picked=()=>[...w.querySelectorAll('input[type=checkbox]:checked')].map(e=>+e.value);
+ w.addEventListener('change',async e=>{$('nf-sug').innerHTML=suggest(picked());if(e.target.id==='nf-file'){for(const f of e.target.files){const img=await createImageBitmap(f),r=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photos.push(c.toDataURL('image/jpeg',.65))}e.target.value='';$('nf-count').textContent=photos.length+' صورة جاهزة'}});
+ w.addEventListener('click',async e=>{const t=e.target;let r;
+  if(t.id==='nf-add'){if(!picked().length&&!$('nf-other').value.trim()&&!photos.length)return alert('اختر عرضاً أو أضف صورة');t.disabled=true;r=await window.nfDb?.from('health_cases').insert({house:+$('nf-house').value,symptoms:[...picked().map(i=>SY[i]),...[$('nf-other').value.trim()].filter(Boolean)],note:$('nf-note').value,photos});t.disabled=false;if(!r||r.error)return alert('لم تُحفظ: '+(r?.error.message||'لا يوجد اتصال'));photos=[];$('nf-note').value=$('nf-other').value='';$('nf-count').textContent='';w.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);$('nf-sug').innerHTML=''}
+  else if(t.dataset.dx){r=await nfDb.from('health_cases').update({dx:$('dx'+t.dataset.dx).value}).eq('id',t.dataset.dx).select();if(r.error||!r.data.length)return alert('ليس لديك صلاحية أو لا يوجد اتصال');alert('تم الحفظ ✅')}
+  else if(t.dataset.del){if(!confirm('حذف الحالة؟'))return;r=await nfDb.from('health_cases').delete().eq('id',t.dataset.del);if(r.error)return alert(r.error.message)}
+  else return;list()});
+ const show=()=>{$('nf-new').style.display=localStorage.getItem('nf_role')==='admin'?'':'none';list()};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-tab="health"]'))leaves().then(show);if(e.target.closest('[data-tab="meds"]'))leaves()},true)});
+})();
+</script>
 </body>
 </html>
